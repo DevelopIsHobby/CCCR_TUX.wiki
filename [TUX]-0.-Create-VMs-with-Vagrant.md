@@ -48,10 +48,23 @@
 - 재부팅 후 우분투 실행 모습
 
 ![image](https://github.com/user-attachments/assets/ea4c2e1b-708d-428b-befa-72ae60331e05)
-- 메모리 2048MB로 조절한 워커노드 생성
+- 메모리 2048MB로 조절한 워커노드 생성(kube-node1 복제)
 
 ![image](https://github.com/user-attachments/assets/c74a83a4-a5a8-45c4-a3ca-8cae419ea9cd)
+- 호스트 이름 변경
+    - `sudo hostnamectl set-hostname kube-node2`
+    - `sudo hostnamectl set-hostname kube-node3`
 
+![image](https://github.com/user-attachments/assets/1e3723e8-a2a5-4871-831f-f5b6478a9273)
+![image](https://github.com/user-attachments/assets/75fa5ed2-c605-42d6-96ad-b2887a2374bc)
+![image](https://github.com/user-attachments/assets/b9894ac2-41ac-4f23-8e7b-5946721a0a7e)
+- ip 주소 변경
+    - sudo vi /etc/netplan/00-installer-config.yaml
+
+![image](https://github.com/user-attachments/assets/7c978833-1295-4771-840d-d4bebd61b023)
+![image](https://github.com/user-attachments/assets/0f09cb5b-72fc-4373-8dc3-b141bb37a1d3)
+![image](https://github.com/user-attachments/assets/498db48e-b516-4e61-bad4-eae981578dd3)
+![image](https://github.com/user-attachments/assets/f8cc6a30-49e5-4a08-b1c3-de48295fab31)
 
 ### Vagrant 사용
 1. Vagrant Install
