@@ -109,8 +109,12 @@ end
     - vagrant snapshot save 
 
 4. vagrant SSH
-- `ssh-keygen -t ed25519`
-- ssh-copy-id vagrant@192.168.56.11
-- ssh-copy-id vagrant@192.168.56.21
-- ssh-copy-id vagrant@192.168.56.22
-- ssh-copy-id vagrant@192.168.56.23
+```
+# SSH 키 생성
+ssh-keygen -t ed25519
+
+# SSH 키 복사
+ssh-copy-id vagrant@192.168.56.11
+ssh-copy-id vagrant@192.168.56.21
+ssh-copy-id vagrant@192.168.56.22
+ssh-copy-id vagrant@192.168.56.23```
