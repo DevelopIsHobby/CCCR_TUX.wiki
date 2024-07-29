@@ -30,7 +30,7 @@ sudo swapon -s
 
 ### 방화벽 및 네트워크 설정
 ```
-# 방화벽 예외 설정(마스터, 워커)
+# 방화벽 예외 설정
 sudo apt-get install -y firewalld
 sudo systemctl start firewalld
 sudo systemctl enable firewalld
@@ -88,7 +88,7 @@ sudo firewall-cmd --reload
 ![image](https://github.com/user-attachments/assets/8a072697-e379-4572-a9d9-fc2fdb913455)
 
 ```
-# 네트워크 옵션 설정(마스터, 워커 공통 설정)
+# 네트워크 옵션 설정
 # 쿠버네티스 클러스터에서 네트워크 브릿징 기능
 
 # /etc/modules-load.d/k8s.conf 파일 생성
@@ -105,3 +105,57 @@ EOF
 # 시스템 재시작 없이 sysctl 파라미터 반영
 sudo sysctl --system
 ```
+
+## 2. 컨테이너 런타임 설치
+> 쿠버네티스는 컨테이너들을 통합 관리하는 오케스트레이션 플랫폼이기 때문에 실행, 관리 등의 역활을 수행하는 컨테이너 런타임을 별도 설치해야 한다.
+>
+> 쿠버네티스 설치에 앞서 도커를 선행 설치하는 이유는, 도커의 핵심 컨테이너 런타임 기능을 독립 실행형 구성요소로 확장한 것이 Containerd이기 때문에 도커의 컨테이너 런타임인 Containerd를 쿠버네티스의 컨테이너 런타임으로 사용 가능하기 때문이다.
+![image](https://github.com/user-attachments/assets/4707d072-b887-492f-a06f-b8d41227b04c)
+(출처 : https://jbground.tistory.com/107)
+
+### 도커 설치 후 Containerd 패키지 사용
+```
+# apt 업데이트
+sudo apt-get update
+
+# 필수 패키지 설치
+sudo apt-get install -y apt-transport-https ca-certificates curl gnupg
+
+#공개키 다운로드
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+# 저장소 등록
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 저장소 추가로 apt 업데이트
+sudo apt update
+
+# 도커 설치
+sudo apt install -y docker.io
+
+# 도커 버전 조회
+docker --version
+
+# /etc/docker 디렉토리 생성
+sudo mkdir /etc/docker
+
+# damon.json 파일 추가
+sudo cat <<EOF | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
+EOF
+
+# 도커 재시작
+sudo service docker restart
+
+# 도커 상태 조회
+sudo service docker status
+
+```
+![image](https://github.com/user-attachments/assets/72335e2f-583e-4d29-89e2-9b95173e049d)
