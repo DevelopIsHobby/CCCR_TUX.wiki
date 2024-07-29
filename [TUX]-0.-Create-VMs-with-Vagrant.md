@@ -167,4 +167,21 @@ ssh-keygen -t ed25519
 ssh-copy-id vagrant@192.168.56.11
 ssh-copy-id vagrant@192.168.56.21
 ssh-copy-id vagrant@192.168.56.22
-ssh-copy-id vagrant@192.168.56.23```
+ssh-copy-id vagrant@192.168.56.23
+```
+
+### SSH for VMs
+### 키 생성
+`ssh-keygen -t rsa -f ~/.ssh/id_tux`
+
+### 생성된 키 확인
+` ls -l ~/.ssh`
+
+![image](https://github.com/user-attachments/assets/386328e7-fe04-4db6-86ae-e3214ad8321c)
+- 키 복사
+    - `ssh-copy-id user@192.168.56.11`
+    - `ssh-copy-id user@192.168.56.21`
+    - `ssh-copy-id user@192.168.56.22`
+    - `ssh-copy-id user@192.168.56.23`
+- SSH 접속
+    - ssh user@[ IP ]
