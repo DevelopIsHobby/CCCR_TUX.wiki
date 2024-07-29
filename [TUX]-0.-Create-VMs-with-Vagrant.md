@@ -171,10 +171,10 @@ ssh-copy-id vagrant@192.168.56.23
 ```
 
 ### SSH for VMs
-### 키 생성
+- 키 생성
 `ssh-keygen -t rsa -f ~/.ssh/id_tux`
 
-### 생성된 키 확인
+- 생성된 키 확인
 ` ls -l ~/.ssh`
 
 ![image](https://github.com/user-attachments/assets/386328e7-fe04-4db6-86ae-e3214ad8321c)
