@@ -209,8 +209,12 @@ kubeadm init [ 옵션 ]
 sudo kubeadm init
 
 # Calico : 쿠버네티스 클러스터의 정책과 라우팅을 지원, 네트워크 CIDR 범위를 지정해야 한다.
-# pod-network-cidr : 클러스터에 대한 Pod 네트워크 CIDR 범위 지정
-sudo kubeadm init --pod-network-cidr=192.168.56.0/24
+# pod-network-cidr : 클러스터에 대한 Pod 네트워크 CIDR 범위 지정(범위 변경하면 에러발생)
+sudo kubeadm init --pod-network-cidr=192.168.56.0/16
+
+# 위 명령어 실행 결과로 토큰, 해시키 발급
+# kubeadm join 10.0.2.15:6443 --token ufihxz.wdmlmck94uy22f7e \
+	--discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
 
 # root 계정이 아닌 다른 계정에서도 kubectl을 사용하기 위한 설정
 sudo mkdir -p $HOME/.kube
@@ -225,8 +229,28 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
 
 # Calico
-curl https://docs.projectcalico.org/manifests/calico.yaml -O --insecure 
+curl  https://calico-v3-25.netlify.app/archive/v3.25/manifests/calico.yaml -O --insecure 
 kubectl apply -f calico.yaml
 
-#CNI 적용 확인
+# CNI 플러그인 상태 확인
 kubectl get pods -A -o wide
+
+```
+![image](https://github.com/user-attachments/assets/c848d95b-5f7b-449e-bbb1-1b4767c7f15c)
+- 이후 시간이 조금 지나면 아래와 같이 네트워크 연결이 중단되었다는 에러가 발생한다.
+
+![image](https://github.com/user-attachments/assets/4a21bb75-0995-46b4-8137-a3256ede2076)
+```
+sudo -i
+
+#스왑 메모리 해제
+swapoff -a
+strace -eopenat kubectl version
+```
+![image](https://github.com/user-attachments/assets/4ac4ea9a-5b78-4b59-a467-297ea9a9428f)
+- 스왑메모리 해제 후 정상적으로 네트워크 연결이 진행됨
+
+## Worker Node 등록
+```
+# 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
+sudo kubeadm join 192.168.56.21:6443 --token ufihxz.wdmlmck94uy22f7e --discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
