@@ -2,11 +2,11 @@
 ## VMs Spec
 - Oracle VM VirtualBox
 - CPU : 2
-- Memory : 2048 MiB
+- Memory : 4096 MiB for Master Node, 2048 MiB for Worker Node
 - OS : Ubuntu 22.04
 
 ## VMs Network
-- Network Range
+- **Network Common Configuration**
     - 192.168.56.0/24
     - NAT Network + HostOnly Network
 - Master Node
@@ -98,3 +98,19 @@ Vagrant.configure("2") do |config|
   SHELL
 end
 ```
+
+3. vagarnt 명령어
+- ```vagrant plugin install vagrant-hostmanager```
+- vagrant up
+    - vagrant status
+    - vagrant up
+    - vagrant ssh
+    - vagrant halt
+    - vagrant snapshot save 
+
+4. vagrant SSH
+- `ssh-keygen -t ed25519`
+- ssh-copy-id vagrant@192.168.56.11
+- ssh-copy-id vagrant@192.168.56.21
+- ssh-copy-id vagrant@192.168.56.22
+- ssh-copy-id vagrant@192.168.56.23
