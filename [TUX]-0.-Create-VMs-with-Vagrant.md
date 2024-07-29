@@ -50,6 +50,8 @@
 ![image](https://github.com/user-attachments/assets/ea4c2e1b-708d-428b-befa-72ae60331e05)
 - 메모리 2048MB로 조절한 워커노드 생성
 
+![image](https://github.com/user-attachments/assets/c74a83a4-a5a8-45c4-a3ca-8cae419ea9cd)
+
 
 ### Vagrant 사용
 1. Vagrant Install
