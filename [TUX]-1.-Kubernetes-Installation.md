@@ -159,3 +159,28 @@ sudo service docker status
 
 ```
 ![image](https://github.com/user-attachments/assets/72335e2f-583e-4d29-89e2-9b95173e049d)
+![image](https://github.com/user-attachments/assets/20a67195-cf3a-414b-806d-b0ff57f79da5)
+![image](https://github.com/user-attachments/assets/e20c97e6-c3a1-4f9e-8bcd-0a20de49005c)
+![image](https://github.com/user-attachments/assets/6ddf32dc-09e0-4c4f-8a00-3bfa1430920b)
+
+## 3. 쿠버네티스 클러스터(Kubernetes Clutser) 설치
+```
+# apt 저장소 업데이트
+sudo apt-get update
+
+# keyrings 디렉토리 생성
+sudo mkdir -p /etc/apt/keyrings
+
+# 구글 클라우드의 공개 사이닝 키를 다운로드 한다.
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-archive-keyring.gpg
+
+# apt 저장소에 쿠버네티스 저장소 추가
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.28/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+# apt 저장소를 업데이트하고, kubelet, kubeadm, kubectl을 설치하고 해당 버전을 고정한다.
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+
