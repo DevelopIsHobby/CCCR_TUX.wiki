@@ -3,7 +3,7 @@
 1. 쿠버네티스 설치 준비
 2. 컨테이너 런타임 설치
 3. 쿠버네티스 설치
-4. Master Node 설치
+4. Master Node 구성
 5. Worker Node 등록
 6. 최종확인
 
@@ -176,6 +176,7 @@ curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo gpg --de
 
 # apt 저장소에 쿠버네티스 저장소 추가
 echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.28/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
 # apt 저장소를 업데이트하고, kubelet, kubeadm, kubectl을 설치하고 해당 버전을 고정한다.
@@ -183,4 +184,49 @@ sudo apt-get update
 sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
+#쿠버네티스 설치 버전 조회
+kubelet --version
+kubeadm version
+kubectl version
 
+#kubelet service 확인
+sudo systemctl status kubelet.service
+```
+![image](https://github.com/user-attachments/assets/cab21d4f-ab05-4e71-ae67-96488a5887b3)
+![image](https://github.com/user-attachments/assets/937e3a1e-dd86-40ce-a14e-ff698924a7eb)
+![image](https://github.com/user-attachments/assets/7256f723-f53b-4211-9249-d4cd695ed6d3)
+![image](https://github.com/user-attachments/assets/4a15c918-6709-4858-925b-c4bb87134c67)
+
+# Master Node 구성
+> kubeadm을 통해 Control-Plane 설정을 완료하면 Worker Node의 Join키가 발급되고 해당 키로 Worker Node를 등록할 수 있다.
+
+```
+# 쿠버네티스 클러스터를 초기화하여 새로운 마스터 노드를 생성하는 명령어
+# 별도의 옵션을 설정하지 않으면 디폴트 값으로 적용
+kubeadm init [ 옵션 ]
+
+# Flannel(디폴트) : 기본 네트워크 플러그인으로 간단한 네트워크 서비스 제공
+sudo kubeadm init
+
+# Calico : 쿠버네티스 클러스터의 정책과 라우팅을 지원, 네트워크 CIDR 범위를 지정해야 한다.
+# pod-network-cidr : 클러스터에 대한 Pod 네트워크 CIDR 범위 지정
+sudo kubeadm init --pod-network-cidr=192.168.56.0/24
+
+# root 계정이 아닌 다른 계정에서도 kubectl을 사용하기 위한 설정
+sudo mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+# CNI(Container Network Interface) : 컨테이너 간의 네트워크를 제어할 수 있는 플러그인
+# 컨테이너 런타임에서 네트워크 사용을 가능하게 하는 플러그인이다.
+# 쿠버네티스에서 사용되는 파드들은 기본적으로 오버레이 네트워크 방식을 적용하여 엔드포인트 간의 네트워크 구조를 추상화해 네트워크 통신 경로를 단순화한다. 이 때 사용하는 플러그인은 설정 방법마다 다르다.
+
+# Flannel
+kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
+
+# Calico
+curl https://docs.projectcalico.org/manifests/calico.yaml -O --insecure 
+kubectl apply -f calico.yaml
+
+#CNI 적용 확인
+kubectl get pods -A -o wide
