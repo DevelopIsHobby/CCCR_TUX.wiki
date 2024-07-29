@@ -17,6 +17,41 @@
     - 192.168.56.23
 
 ## Process
+### 가상머신 사용
+- 우분투 공식 홈페이지에서 Ubuntu 22.04 LTS 다운로드
+- 가상머신 새로 만들기 클릭
+
+![image](https://github.com/user-attachments/assets/dbb18efb-8c54-4239-9c25-5020ac055c98)
+- 메모리 주의(마스터 노드, 워커노드)
+
+![image](https://github.com/user-attachments/assets/2a137078-b712-4f22-9db4-1468fa7c198b)
+- 하드디스크
+
+![image](https://github.com/user-attachments/assets/32bedb5c-c51a-4241-b25a-8db2b3a7bcfe)
+- 네트워크
+
+![image](https://github.com/user-attachments/assets/e751eb3d-a99e-45a3-9f71-916328adc785)
+![image](https://github.com/user-attachments/assets/1e5b2dc2-227b-4bff-8405-1206b3eb8cdd)
+- 가상머신 생성 후 실행
+- enp0s8 IP 주소 설정
+
+![image](https://github.com/user-attachments/assets/eaf81350-87f1-4337-8e12-613cbb6613a2)
+- 미러 주소 변경
+
+![image](https://github.com/user-attachments/assets/f58f1d05-0bbf-4065-96dc-c84f848cbede)
+- USED DEVICES -> ubuntu-lv Size 22.99GB로 수정
+
+![image](https://github.com/user-attachments/assets/40a427e2-1692-45d7-a280-d599952df9f7)
+- 사용자 입력 후 실행
+
+![image](https://github.com/user-attachments/assets/2800c25a-93cd-47b6-ad20-a7f2aa943845)
+- 재부팅 후 우분투 실행 모습
+
+![image](https://github.com/user-attachments/assets/ea4c2e1b-708d-428b-befa-72ae60331e05)
+- 메모리 2048MB로 조절한 워커노드 생성
+
+
+### Vagrant 사용
 1. Vagrant Install
 ```
 # GPG 키 다운로드 및 저장
