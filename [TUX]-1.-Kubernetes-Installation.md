@@ -92,21 +92,28 @@ sudo firewall-cmd --reload
 # 쿠버네티스 클러스터에서 네트워크 브릿징 기능
 
 # /etc/modules-load.d/k8s.conf 파일 생성
-sudo cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+# 쿠버네티스는 iptables를 이용해 파드간 통신을 가능하게 한다. 따라서 아래와 같이 설정해야한다.
+cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
 br_netfilter
 EOF
 
-# /etc/sysctl.d/k8s.conf 파일 생성
-sudo cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+# /etc/sysctl.d/k8s.conf 파일 생성\
+cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
 net.bridge.bridge-nf-call-ip6tables = 1
-net.bridge.bridge-nf-call-iptables = 1
+net.ipv4.ip_forward                 = 1
 EOF
+
 
 # 시스템 재시작 없이 sysctl 파라미터 반영
 sudo sysctl --system
 ```
 
-## 2. 컨테이너 런타임 설치
+## 2. 컨테이너 런타임 설치(CRI)
 > 쿠버네티스는 컨테이너들을 통합 관리하는 오케스트레이션 플랫폼이기 때문에 실행, 관리 등의 역활을 수행하는 컨테이너 런타임을 별도 설치해야 한다.
 >
 > 쿠버네티스 설치에 앞서 도커를 선행 설치하는 이유는, 도커의 핵심 컨테이너 런타임 기능을 독립 실행형 구성요소로 확장한 것이 Containerd이기 때문에 도커의 컨테이너 런타임인 Containerd를 쿠버네티스의 컨테이너 런타임으로 사용 가능하기 때문이다.
@@ -210,11 +217,12 @@ sudo kubeadm init
 
 # Calico : 쿠버네티스 클러스터의 정책과 라우팅을 지원, 네트워크 CIDR 범위를 지정해야 한다.
 # pod-network-cidr : 클러스터에 대한 Pod 네트워크 CIDR 범위 지정(범위 변경하면 에러발생)
-sudo kubeadm init --pod-network-cidr=192.168.56.0/16
+sudo kubeadm init --pod-network-cidr=10.244.0.0/16
 
 # 위 명령어 실행 결과로 토큰, 해시키 발급
-# kubeadm join 10.0.2.15:6443 --token ufihxz.wdmlmck94uy22f7e \
-	--discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
+# kubeadm join 192.168.56.11:6443 --token gvsok5.1rm3vz1jo3dsab52 \
+	--discovery-token-ca-cert-hash sha256:19186cec3051b8be96288735c34781d65a63cb267e86750ac95ed1a0b89f945b
+
 
 # root 계정이 아닌 다른 계정에서도 kubectl을 사용하기 위한 설정
 sudo mkdir -p $HOME/.kube
@@ -224,6 +232,7 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 # CNI(Container Network Interface) : 컨테이너 간의 네트워크를 제어할 수 있는 플러그인
 # 컨테이너 런타임에서 네트워크 사용을 가능하게 하는 플러그인이다.
 # 쿠버네티스에서 사용되는 파드들은 기본적으로 오버레이 네트워크 방식을 적용하여 엔드포인트 간의 네트워크 구조를 추상화해 네트워크 통신 경로를 단순화한다. 이 때 사용하는 플러그인은 설정 방법마다 다르다.
+# Calico 사용을 추천
 
 # Flannel
 kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
@@ -240,15 +249,7 @@ kubectl get pods -A -o wide
 - 이후 시간이 조금 지나면 아래와 같이 네트워크 연결이 중단되었다는 에러가 발생한다.
 
 ![image](https://github.com/user-attachments/assets/4a21bb75-0995-46b4-8137-a3256ede2076)
-```
-sudo -i
 
-#스왑 메모리 해제
-swapoff -a
-strace -eopenat kubectl version
-```
-![image](https://github.com/user-attachments/assets/4ac4ea9a-5b78-4b59-a467-297ea9a9428f)
-- 스왑메모리 해제 후 정상적으로 네트워크 연결이 진행됨
 
 ## Worker Node 등록
 ```
