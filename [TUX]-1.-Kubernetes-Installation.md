@@ -133,10 +133,10 @@ sudo apt-get install containerd
 ```
 쿠버네티스에서 containerd를 사용하도록 설정하려면, 쿠버네티스 설치 시 --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
 
-`
+```
 kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///run/containerd/containerd.sock
-`
-CRI-O 설치 및 설정:
+```
+- CRI-O 설치 및 설정:
 CRI-O를 설치하고 설정하면, 쿠버네티스에서 CRI-O를 사용할 수 있습니다.
 
 ```
@@ -145,9 +145,9 @@ sudo apt-get install cri-o
 ```
 쿠버네티스에서 CRI-O를 사용하도록 설정하려면, --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
 
-`
+```
 kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///var/run/
-`
+```
 
 ### 도커 설치 후 Containerd 패키지 사용
 ```
