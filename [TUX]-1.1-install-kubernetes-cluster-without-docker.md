@@ -54,3 +54,6 @@ systemctl start crio.service
 # init(적절한 옵션을 추가하여 적용)
 kubeadm init
 ```
+
+
+![image](https://github.com/user-attachments/assets/5c251f1c-782c-413e-9b44-a284115ea7ee)
