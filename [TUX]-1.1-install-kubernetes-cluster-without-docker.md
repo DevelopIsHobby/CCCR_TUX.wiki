@@ -8,7 +8,6 @@ containerd를 설치하고 설정하면, 쿠버네티스에서 containerd를 컨
 sudo apt-get update
 sudo apt-get install containerd
 ```
-쿠버네티스에서 containerd를 사용하도록 설정하려면, 쿠버네티스 설치 시 --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
 
 ```
 kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///run/containerd/containerd.sock
@@ -20,8 +19,38 @@ CRI-O를 설치하고 설정하면, 쿠버네티스에서 CRI-O를 사용할 수
 sudo apt-get update
 sudo apt-get install cri-o
 ```
-쿠버네티스에서 CRI-O를 사용하도록 설정하려면, --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
+
+환경변수 입력
+
+KUBERNETES_VERSION=v1.28
+CRIO_VERSION=v1.28
 
 ```
-kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///var/run/
+# 필요 패키지 설치
+apt-get update
+apt-get install -y software-properties-common curl
+
+# 쿠버네티스 저장소 추가
+curl -fsSL https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/kubernetes.list
+
+# cri-o 저장소 추가
+curl -fsSL https://pkgs.k8s.io/addons:/cri-o:/stable:/$CRIO_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://pkgs.k8s.io/addons:/cri-o:/stable:/$CRIO_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/cri-o.list
+
+# 쿠버네티스, cri-o 패키지 설치
+apt-get update
+apt-get install -y cri-o kubelet kubeadm kubectl
+
+# cri-o 서비스 시작
+systemctl start crio.service
+
+# init(적절한 옵션을 추가하여 적용)
+kubeadm init
 ```
