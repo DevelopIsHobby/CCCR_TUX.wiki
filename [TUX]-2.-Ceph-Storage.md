@@ -57,7 +57,9 @@ kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/csi/cephfs/storageclas
 ```
 ---------------
 
-- (공통)PVC 생성
+### Pod에서 Ceph 스토리지에 접근(공통)
+
+- PVC 생성
 
 ```
 apiVersion: v1
@@ -73,7 +75,7 @@ spec:
   storageClassName: rook-ceph-filesystem
 
 ```
-- (공통)파드와 PVC 연결
+- 파드와 PVC 연결
 
 ```
 apiVersion: v1
