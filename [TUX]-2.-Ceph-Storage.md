@@ -1,4 +1,4 @@
-Rook은 쿠버네티스 클러스터 내에서 스토리지 시스템을 관리하기 위한 오픈소스 솔루션이다. Ceph는 분산형 스토리지 시스템으로, 블록 스토리지, 객체 스토리지, 파일 스토리지의 기능을 모두 제공합니다. Rook을 사용하면 Ceph 클러스터를 쿠버네티스 클러스터 내에서 손쉽게 배포하고 관리할 수 있습니다.
+# Ceph 스토리지와 Rook
 
 Ceph의 기능
 
@@ -6,8 +6,10 @@ Ceph의 기능
 - 객체 스토리지: Ceph는 S3 및 Swift API를 지원하는 객체 스토리지 서비스를 제공
 - 파일 스토리지: 여러 노드에서 파일 공유를 지원하는 파일 시스템기반 스토리지
 
-rook은 분산 스토리지 시스템을 self-managing, self-scaling, self-healing storage service로 전환하며 스토리지 관리자의 작업을 자동화한다
+Rook은 쿠버네티스 클러스터 내에서 스토리지 시스템을 관리하기 위한 오픈소스 솔루션이다. Ceph는 분산형 스토리지 시스템으로, 블록 스토리지, 객체 스토리지, 파일 스토리지의 기능을 모두 제공한다. Rook을 사용하면 Ceph 클러스터를 쿠버네티스 클러스터 내에서 손쉽게 배포하고 관리할 수 있다.
+Rook은 분산 스토리지 시스템을 self-managing, self-scaling, self-healing storage service로 전환하며 스토리지 관리자의 작업을 자동화한다
 
+# Ceph 스토리지 설정하기
 
 다음의 설정은 마스터 노드에서만 실행한다
 
@@ -19,7 +21,7 @@ kubectl create -f cluster.yaml
 ```
 
 
-스토리지 클래스 생성
+## 스토리지 클래스 생성
 
 ```
 kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/csi/rbd/storageclass.yaml
