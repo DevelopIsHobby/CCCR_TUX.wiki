@@ -316,7 +316,7 @@ sudo systemctl restart kubelet
 ![image](https://github.com/user-attachments/assets/9c4c08a1-8af2-4369-b7a5-62c34654b06a)
 - 정상적으로 파드 접속이 이루어졌다!
 
-![image](https://github.com/user-attachments/assets/0b8f49f4-34dc-4379-b442-8c648c5f5337)
+![image](https://github.com/user-attachments/assets/97c1dba4-3c59-45e3-9bbf-2e7db8a35a1f)
 - 그러나 calico-node 0/1은 변하지 않는 상태
 - `kubectl describe pods [pod name]'
 
