@@ -280,8 +280,16 @@ sudo systemctl restart kubelet
 ```
 ![image](https://github.com/user-attachments/assets/812477a8-8311-402e-89e9-0e7667e4de6a)
 ![image](https://github.com/user-attachments/assets/44315145-592c-4a8d-baa2-91e06e97eba2)
-- 그러나 워커노드 내부에선 여전히 연결이 안됨
-![image](https://github.com/user-attachments/assets/e5df2fd0-b2d2-46ba-a4f5-847ff3f6a00e)
+![image](https://github.com/user-attachments/assets/ca6efa97-bb39-418a-9dcb-d81e0f6c5a91)
+- 앞서 보았던 네트워크 연결 문제가 해결됨(워커노드에서는 kubectl 명령어를 사용할 수 없다.)
+
+![image](https://github.com/user-attachments/assets/19116f83-e01e-4a4e-a502-268863d7bbb1)
+- 파드도 정상적으로 실행이 되는데, 접속이 되지 않는다.
+
+![image](https://github.com/user-attachments/assets/ba3ff20e-0ac6-4129-9d74-f74e51e5e5a2)
+- 노드로 핑을 보냈을 때, 핑이 가지 않음을 확인함
+
+![image](https://github.com/user-attachments/assets/ee72d490-ef98-47e8-8933-40caf76254e0)
 
 
 ## Worker Node 등록
