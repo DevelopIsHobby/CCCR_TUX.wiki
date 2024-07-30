@@ -50,6 +50,12 @@
 ![image](https://github.com/user-attachments/assets/ea4c2e1b-708d-428b-befa-72ae60331e05)
 - 메모리 2048MB로 조절한 워커노드 생성(kube-node1 복제)
 
+- 이 때, DHCP를 켜둔채 kube-control을 생성했을 때와 동일하게 가상머신을 생성하면, kube-node1의 ip주소가 kube-control과 동일하게 10.0.2.15가 생성되게 된다.(쿠버네티스 클러스터 생성하면서 에러가 발생해 처음부터 다시 가상머신을 만들면서 알게 되었다.) -> NAT ip주소를 수동으로 변경해야한다.
+- kube-node1의 NAT IP 주소도 수동으로 변경한다.
+
+![image](https://github.com/user-attachments/assets/98387b20-39b5-4329-89c3-6cb0d34e7c0a)
+- kube-node1을 복제하여 kube-node2, kube-node3을 생성한 모습
+
 ![image](https://github.com/user-attachments/assets/c74a83a4-a5a8-45c4-a3ca-8cae419ea9cd)
 - 호스트 이름 변경
     - `sudo hostnamectl set-hostname kube-node2`
