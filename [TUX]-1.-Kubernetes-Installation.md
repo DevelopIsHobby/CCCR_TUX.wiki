@@ -245,6 +245,9 @@ kubectl apply -f calico.yaml
 kubectl get pods -A -o wide
 
 ```
+![image](https://github.com/user-attachments/assets/2f41dee3-69fa-49c9-aaf8-2f061ce2be6c)
+- kubeadm init이 완료되고 난 다음에는 kubelet이 정상적으로 실행되고 있는지 확인해야 한다.
+
 ![image](https://github.com/user-attachments/assets/c848d95b-5f7b-449e-bbb1-1b4767c7f15c)
 - 이후 시간이 조금 지나면 아래와 같이 네트워크 연결이 중단되었다는 에러가 발생한다.
 
