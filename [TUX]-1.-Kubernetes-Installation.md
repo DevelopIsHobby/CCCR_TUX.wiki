@@ -317,7 +317,27 @@ sudo systemctl restart kubelet
 - 정상적으로 파드 접속이 이루어졌다!
 
 ![image](https://github.com/user-attachments/assets/0b8f49f4-34dc-4379-b442-8c648c5f5337)
-- 최종 모습(calico-node 0/1은 변하지 않는 상태)
+- 그러나 calico-node 0/1은 변하지 않는 상태
+- `kubectl describe pods [pod name]'
+
+![image](https://github.com/user-attachments/assets/b662a932-0fc5-420b-bc84-21a11b500260)
+- BIRD is not ready: BGP not ~ 오류는 calico-node가 nic 인터페이스가 2개일 때 어떤 인터페이스를 찾아야할지 몰라서 발생하는 에러이다.
+- `kubectl set env daemonset/calico-node -n kube-system IP_AUTODETECTION_METHOD=interface=enp0s8` : calico-node가 enp0s8 NIC으로 설정되게함
+- 그래도 안됨
+- kube-control에 있는 calico-node만 살아있는 것을 발견
+- 각 노드에 아래 과정 진행
+```
+sudo mkdir -p /etc/containerd
+sudo containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
+sudo systemctl restart containerd
+sudo systemctl restart kubelet
+```
+
+![image](https://github.com/user-attachments/assets/97c658dd-a155-44e3-8d5b-cc6c6a644b07)
+- Containerd와 docker 충돌이 원인이었음..
+- 모든 파드 활성화 완료
+
 
 ## Worker Node 등록
 ### 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
@@ -325,3 +345,4 @@ sudo systemctl restart kubelet
 sudo kubeadm join 192.168.56.21:6443 --token ufihxz.wdmlmck94uy22f7e --discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
 ```
 - 위 과정을 각 노드에서 진행한다.
+
