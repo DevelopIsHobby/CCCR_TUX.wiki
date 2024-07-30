@@ -217,11 +217,15 @@ sudo kubeadm init
 
 # Calico : 쿠버네티스 클러스터의 정책과 라우팅을 지원, 네트워크 CIDR 범위를 지정해야 한다.
 # pod-network-cidr : 클러스터에 대한 Pod 네트워크 CIDR 범위 지정(범위 변경하면 에러발생)
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+sudo kubeadm init \
+  --control-plane-endpoint 192.168.56.11 \
+  --apiserver-advertise-address 192.168.56.11 \
+  --pod-network-cidr 192.168.0.0/16
 
 # 위 명령어 실행 결과로 토큰, 해시키 발급
-# kubeadm join 192.168.56.11:6443 --token gvsok5.1rm3vz1jo3dsab52 \
-	--discovery-token-ca-cert-hash sha256:19186cec3051b8be96288735c34781d65a63cb267e86750ac95ed1a0b89f945b
+# kubeadm join 192.168.56.11:6443 --token sbdvpt.qopkwrl32zmpy2xu \
+	--discovery-token-ca-cert-hash sha256:e82495bde441e2f54d5f89f77e3b46d3aa0a8fa6fa96de2c8bcd3a5ec1c60f9c
+
 
 
 # root 계정이 아닌 다른 계정에서도 kubectl을 사용하기 위한 설정
@@ -252,6 +256,32 @@ kubectl get pods -A -o wide
 - 이후 시간이 조금 지나면 아래와 같이 네트워크 연결이 중단되었다는 에러가 발생한다.
 
 ![image](https://github.com/user-attachments/assets/4a21bb75-0995-46b4-8137-a3256ede2076)
+- 가상머신을 처음부터 다시 생성하면서, NAT IP 주소가 10.0.2.15로 모두 동일했음을 발견하였다.
+- 수동으로 NAT IP 주소를 변경한 다음 다시 진행하면서, 정상적으로 쿠버네티스 클러스터를 구축할 수 있었다.
+
+![image](https://github.com/user-attachments/assets/2aca51d4-58f4-4d78-9acc-5ef0f64c7eaa)
+- 그런데 또 시간이 지난후 
+
+![image](https://github.com/user-attachments/assets/3b46b8d9-2d3a-4ad2-b270-e3cf702a3ce8)
+- 이렇게 바뀜
+- 이처럼 6443 refused, apiserver, proxy, crashbackoff(모두 발생했었음) 오류가 발생했을 경우 containerd 설정 문제일 가능성이 있다.
+- containerd와 docker가 동일한 포트를 사용하면서 충돌이 일어나는 것 같이 원인인 것 같다.
+
+![image](https://github.com/user-attachments/assets/b8a08aa9-49d9-49f8-a8bf-63c495170800)
+- 아래와 같은 설정을 통해 containerd를 컨테이너 런타임으로 사용하게 설정한다. 또한 containerd가 systemd를 사용하여 cgroups를 관리하도록 한다.
+- cgroup은 컴퓨터의 리소스를 관리하는 기능임
+- containerd는 cgroup을 이용해 리소스를 관리함
+```
+sudo mkdir -p /etc/containerd
+sudo containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
+sudo systemctl restart containerd
+sudo systemctl restart kubelet
+```
+![image](https://github.com/user-attachments/assets/812477a8-8311-402e-89e9-0e7667e4de6a)
+![image](https://github.com/user-attachments/assets/44315145-592c-4a8d-baa2-91e06e97eba2)
+- 그러나 워커노드 내부에선 여전히 연결이 안됨
+![image](https://github.com/user-attachments/assets/e5df2fd0-b2d2-46ba-a4f5-847ff3f6a00e)
 
 
 ## Worker Node 등록
