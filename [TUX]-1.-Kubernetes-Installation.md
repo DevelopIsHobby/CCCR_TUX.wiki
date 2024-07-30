@@ -120,35 +120,6 @@ sudo sysctl --system
 ![image](https://github.com/user-attachments/assets/4707d072-b887-492f-a06f-b8d41227b04c)
 (출처 : https://jbground.tistory.com/107)
 
-
-Docker의 폐기: 쿠버네티스는 Docker를 사용하는 대신 containerd와 CRI-O와 같은 경량 런타임을 사용하는 방향으로 나아가고 있습니다. 쿠버네티스 1.20부터 Docker는 더 이상 기본 컨테이너 런타임으로 포함되지 않으며, 대신 containerd와 같은 런타임을 사용하도록 권장하고 있습니다.
-
-
-- containerd 설치 및 설정:
-containerd를 설치하고 설정하면, 쿠버네티스에서 containerd를 컨테이너 런타임으로 사용할 수 있습니다.
-
-```
-sudo apt-get update
-sudo apt-get install containerd
-```
-쿠버네티스에서 containerd를 사용하도록 설정하려면, 쿠버네티스 설치 시 --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
-
-```
-kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///run/containerd/containerd.sock
-```
-- CRI-O 설치 및 설정:
-CRI-O를 설치하고 설정하면, 쿠버네티스에서 CRI-O를 사용할 수 있습니다.
-
-```
-sudo apt-get update
-sudo apt-get install cri-o
-```
-쿠버네티스에서 CRI-O를 사용하도록 설정하려면, --container-runtime=remote 및 --container-runtime-endpoint 플래그를 사용합니다.
-
-```
-kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///var/run/
-```
-
 ### 도커 설치 후 Containerd 패키지 사용
 ```
 # apt 업데이트
@@ -235,7 +206,8 @@ sudo systemctl status kubelet.service
 
 # Master Node 구성
 > kubeadm을 통해 Control-Plane 설정을 완료하면 Worker Node의 Join키가 발급되고 해당 키로 Worker Node를 등록할 수 있다.
-
+>
+> Calico, Flannel 중 하나만 사용
 ```
 # 쿠버네티스 클러스터를 초기화하여 새로운 마스터 노드를 생성하는 명령어
 # 별도의 옵션을 설정하지 않으면 디폴트 값으로 적용
@@ -289,12 +261,14 @@ kubectl get pods -A -o wide
 - 수동으로 NAT IP 주소를 변경한 다음 다시 진행하면서, 정상적으로 쿠버네티스 클러스터를 구축할 수 있었다.
 
 ![image](https://github.com/user-attachments/assets/2aca51d4-58f4-4d78-9acc-5ef0f64c7eaa)
-- 그런데 또 시간이 지난후 
+- 그런데 또 시간이 지난후 이렇게 바뀜
+- **위의 방법이 올바른 해결방법이 아니었음 -> NAT IP 주소 바꾸지 말 것**
+- 노드 별로 10.0.2.15가 정상(Vagrant와 비교해보니)
 
 ![image](https://github.com/user-attachments/assets/3b46b8d9-2d3a-4ad2-b270-e3cf702a3ce8)
-- 이렇게 바뀜
+
 - 이처럼 6443 refused, apiserver, proxy, crashbackoff(모두 발생했었음) 오류가 발생했을 경우 containerd 설정 문제일 가능성이 있다.
-- containerd와 docker가 동일한 포트를 사용하면서 충돌이 일어나는 것 같이 원인인 것 같다.
+- **containerd와 docker가 동일한 포트를 사용하면서 충돌이 일어나는 것이 원인이었음**
 
 ![image](https://github.com/user-attachments/assets/b8a08aa9-49d9-49f8-a8bf-63c495170800)
 - 아래와 같은 설정을 통해 containerd를 컨테이너 런타임으로 사용하게 설정한다. 또한 containerd가 systemd를 사용하여 cgroups를 관리하도록 한다.
@@ -312,16 +286,42 @@ sudo systemctl restart kubelet
 ![image](https://github.com/user-attachments/assets/ca6efa97-bb39-418a-9dcb-d81e0f6c5a91)
 - 앞서 보았던 네트워크 연결 문제가 해결됨(워커노드에서는 kubectl 명령어를 사용할 수 없다.)
 
-![image](https://github.com/user-attachments/assets/19116f83-e01e-4a4e-a502-268863d7bbb1)
+![image](https://github.com/user-attachments/assets/ba3ff20e-0ac6-4129-9d74-f74e51e5e5a2)
 - 파드도 정상적으로 실행이 되는데, 접속이 되지 않는다.
 
-![image](https://github.com/user-attachments/assets/ba3ff20e-0ac6-4129-9d74-f74e51e5e5a2)
+![image](https://github.com/user-attachments/assets/19116f83-e01e-4a4e-a502-268863d7bbb1)
 - 노드로 핑을 보냈을 때, 핑이 가지 않음을 확인함
 
 ![image](https://github.com/user-attachments/assets/ee72d490-ef98-47e8-8933-40caf76254e0)
+- 노드의의 주소가 192.168.56.0/24이 아닌, 잘못 설정된 NAT IP 주소로 등록되어 있는 것이 원인(NAT IP를 건들지 않아도, 10.0.2.15로 동일하기 때문에 192.168.56.0/24로 변경을 해야함)
+- 마스터노드, 워커노드에서 모두 진행해야한다.
+- `sudo vim /usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf`
 
+![image](https://github.com/user-attachments/assets/e3b272fd-bdd8-40e3-ab40-2203ff61d3a0)
+- EnvironmentFile에 정의되어 있는 파일을 통해 ip 주소를 변경한다.
+- `sudo vim /etc/default/kubelet`
+
+![image](https://github.com/user-attachments/assets/95c94422-cf48-4c3a-92f4-52bc517a13b3)
+```
+KUBELET_EXTRA_ARGS=--node-ip=192.168.56.11
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+- 이 과정을 워커노드에서도 진행한다.
+
+![image](https://github.com/user-attachments/assets/b51506f0-a876-4180-8a75-ca3002c7f219)
+- `kubectl exec -it myapp-pod /bin/sh` : /bin/bash는 없다고 해서 /sh이용
+
+![image](https://github.com/user-attachments/assets/9c4c08a1-8af2-4369-b7a5-62c34654b06a)
+- 정상적으로 파드 접속이 이루어졌다!
+
+![image](https://github.com/user-attachments/assets/0b8f49f4-34dc-4379-b442-8c648c5f5337)
+- 최종 모습(calico-node 0/1은 변하지 않는 상태)
 
 ## Worker Node 등록
+### 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
 ```
-# 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
 sudo kubeadm join 192.168.56.21:6443 --token ufihxz.wdmlmck94uy22f7e --discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
+```
+- 위 과정을 각 노드에서 진행한다.
