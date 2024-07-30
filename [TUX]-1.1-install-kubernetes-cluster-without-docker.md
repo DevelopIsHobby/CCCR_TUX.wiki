@@ -18,12 +18,14 @@ kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///run
 CRI-O를 설치하고 설정하면, 쿠버네티스에서 CRI-O를 사용할 수 있습니다.
 
 
-환경변수 입력
+```
+
+환경변수 입력(필수)
 
 KUBERNETES_VERSION=v1.28
 CRIO_VERSION=v1.28
 
-```
+
 # 필요 패키지 설치
 apt-get update
 apt-get install -y software-properties-common curl
