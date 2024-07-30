@@ -23,11 +23,16 @@ kubectl create -f cluster.yaml
 
 ## 스토리지 클래스 생성
 
+### 블록 스토리지 사용하는 경우
+
 ```
 kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/csi/rbd/storageclass.yaml
 ```
 
-- Ceph 파일 시스템 기반 동적 프로비저닝을 사용하는 경우
+
+### 파일 스토리지 사용하는 경우
+
+- Ceph 파일 시스템 기반 동적 프로비저닝
 
 ```
 # Ceph 파일 시스템 정의
@@ -80,7 +85,7 @@ spec:
 kubectl patch storageclasses.storage.k8s.io rook-ceph-block -p '{"metadata": {"annotations": {"storageclass.kubernetes.io/is-default-class": "true"}}}'
 ```
 
-Ceph 모니터링
+# Ceph 모니터링
 
 - Rook은 Ceph 대시보드를 활성화하여 클러스터의 상태를 웹에서 확인 할 수 있도록 한다.
 
