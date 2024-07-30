@@ -25,6 +25,21 @@ kubectl create -f cluster.yaml
 
 ### 블록 스토리지 사용하는 경우
 
+- Ceph Block Pool 생성
+
+```
+apiVersion: ceph.rook.io/v1
+kind: CephBlockPool
+metadata:
+  name: my-block-pool
+  namespace: rook-ceph
+spec:
+  replication:
+    size: 3
+```
+
+- 스토리지 클래스 생성
+
 ```
 kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/csi/rbd/storageclass.yaml
 ```
@@ -40,8 +55,9 @@ kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/filesystem.yaml
 # 스토리지클래스 생성
 kubectl create -f ~/rook/cluster/examples/kubernetes/ceph/csi/cephfs/storageclass.yaml
 ```
+---------------
 
-- PVC 생성
+- (공통)PVC 생성
 
 ```
 apiVersion: v1
@@ -57,7 +73,7 @@ spec:
   storageClassName: rook-ceph-filesystem
 
 ```
-- 파드와 PVC 연결
+- (공통)파드와 PVC 연결
 
 ```
 apiVersion: v1
