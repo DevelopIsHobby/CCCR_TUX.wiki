@@ -141,7 +141,7 @@ ssh -l sys -p <포트> <Control Node IP> 'show tables';
 
 
 
-###가짜 센서 데이터 생성 후 입력하기
+### 가짜 센서 데이터 생성 후 입력하기
 
 fakedata.py
 ```
