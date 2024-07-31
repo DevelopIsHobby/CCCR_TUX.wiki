@@ -116,59 +116,52 @@ sudo sysctl --system
 ## 2. 컨테이너 런타임 설치(CRI)
 > 쿠버네티스는 컨테이너들을 통합 관리하는 오케스트레이션 플랫폼이기 때문에 실행, 관리 등의 역활을 수행하는 컨테이너 런타임을 별도 설치해야 한다.
 >
-> 쿠버네티스 설치에 앞서 도커를 선행 설치하는 이유는, 도커의 핵심 컨테이너 런타임 기능을 독립 실행형 구성요소로 확장한 것이 Containerd이기 때문에 도커의 컨테이너 런타임인 Containerd를 쿠버네티스의 컨테이너 런타임으로 사용 가능하기 때문이다.
+> 쿠버네티스 설치에 앞서 도커를 설치하는 경우가 있는데, 도커의 핵심 컨테이너 런타임 기능을 독립 실행형 구성요소로 확장한 것이 Containerd이기 때문에 도커의 컨테이너 런타임인 Containerd를 쿠버네티스의 컨테이너 런타임으로 사용 가능하기 때문이다.
+>
+> 도커를 설치하게 될 경우, 쿠버네티스 자체의 Containerd와 충돌이 발생하게 되므로, 도커를 설치하지 않는 방식으로 진행한다.
 ![image](https://github.com/user-attachments/assets/4707d072-b887-492f-a06f-b8d41227b04c)
 (출처 : https://jbground.tistory.com/107)
 
-### 도커 설치 후 Containerd 패키지 사용
 ```
-# apt 업데이트
+#apt 업데이트
 sudo apt-get update
 
-# 필수 패키지 설치
+#필수 패키지 설치
 sudo apt-get install -y apt-transport-https ca-certificates curl gnupg
-
 #공개키 다운로드
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
 
 # 저장소 등록
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
-# 저장소 추가로 apt 업데이트
-sudo apt update
+#저장소 적용을 위한 apt 업데이트
+sudo apt-get update
 
-# 도커 설치
-sudo apt install -y docker.io
+#containerd 패키지 설치
+sudo apt-get install containerd
 
-# 도커 버전 조회
-docker --version
+#설치 확인
+sudo systemctl status containerd
 
-# /etc/docker 디렉토리 생성
-sudo mkdir /etc/docker
+#containerd 구성 파일 생성
+sudo mkdir -p /etc/containerd
 
-# damon.json 파일 추가
-sudo cat <<EOF | sudo tee /etc/docker/daemon.json
-{
-  "exec-opts": ["native.cgroupdriver=systemd"],
-  "log-driver": "json-file",
-  "log-opts": {
-    "max-size": "100m"
-  },
-  "storage-driver": "overlay2"
-}
-EOF
+#containerd 기본 설정값으로 config.toml 생성
+sudo containerd config default | sudo tee /etc/containerd/config.toml
 
-# 도커 재시작
-sudo service docker restart
+#config.toml 파일 수정
+vi /etc/containerd/config.toml
 
-# 도커 상태 조회
-sudo service docker status
+# cgroup driver(runc) 사용하기 설정
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+  SystemdCgroup = true
+
+#수정사항 적용 및 재실행
+sudo systemctl restart containerd
 
 ```
-![image](https://github.com/user-attachments/assets/72335e2f-583e-4d29-89e2-9b95173e049d)
-![image](https://github.com/user-attachments/assets/20a67195-cf3a-414b-806d-b0ff57f79da5)
-![image](https://github.com/user-attachments/assets/e20c97e6-c3a1-4f9e-8bcd-0a20de49005c)
-![image](https://github.com/user-attachments/assets/6ddf32dc-09e0-4c4f-8a00-3bfa1430920b)
+![image](https://github.com/user-attachments/assets/0c7ccd46-a8cd-496a-b698-a243e8cf3f9d)
+
 
 ## 3. 쿠버네티스 클러스터(Kubernetes Clutser) 설치
 ```
@@ -253,48 +246,8 @@ kubectl get pods -A -o wide
 ![image](https://github.com/user-attachments/assets/2f41dee3-69fa-49c9-aaf8-2f061ce2be6c)
 - kubeadm init이 완료되고 난 다음에는 kubelet이 정상적으로 실행되고 있는지 확인해야 한다.
 
-![image](https://github.com/user-attachments/assets/c848d95b-5f7b-449e-bbb1-1b4767c7f15c)
-- 이후 시간이 조금 지나면 아래와 같이 네트워크 연결이 중단되었다는 에러가 발생한다.
-
-![image](https://github.com/user-attachments/assets/4a21bb75-0995-46b4-8137-a3256ede2076)
-- 가상머신을 처음부터 다시 생성하면서, NAT IP 주소가 10.0.2.15로 모두 동일했음을 발견하였다.
-- 수동으로 NAT IP 주소를 변경한 다음 다시 진행하면서, 정상적으로 쿠버네티스 클러스터를 구축할 수 있었다.
-
-![image](https://github.com/user-attachments/assets/2aca51d4-58f4-4d78-9acc-5ef0f64c7eaa)
-- 그런데 또 시간이 지난후 이렇게 바뀜
-- **위의 방법이 올바른 해결방법이 아니었음 -> NAT IP 주소 바꾸지 말 것**
-- 노드 별로 10.0.2.15가 정상(Vagrant와 비교해보니)
-
-![image](https://github.com/user-attachments/assets/3b46b8d9-2d3a-4ad2-b270-e3cf702a3ce8)
-
-- 이처럼 6443 refused, apiserver, proxy, crashbackoff(모두 발생했었음) 오류가 발생했을 경우 containerd 설정 문제일 가능성이 있다.
-- **containerd와 docker가 동일한 포트를 사용하면서 충돌이 일어나는 것이 원인이었음**
-
-![image](https://github.com/user-attachments/assets/b8a08aa9-49d9-49f8-a8bf-63c495170800)
-- 아래와 같은 설정을 통해 containerd를 컨테이너 런타임으로 사용하게 설정한다. 또한 containerd가 systemd를 사용하여 cgroups를 관리하도록 한다.
-- cgroup은 컴퓨터의 리소스를 관리하는 기능임
-- containerd는 cgroup을 이용해 리소스를 관리함
-```
-sudo mkdir -p /etc/containerd
-sudo containerd config default | sudo tee /etc/containerd/config.toml
-sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
-sudo systemctl restart containerd
-sudo systemctl restart kubelet
-```
-![image](https://github.com/user-attachments/assets/812477a8-8311-402e-89e9-0e7667e4de6a)
-![image](https://github.com/user-attachments/assets/44315145-592c-4a8d-baa2-91e06e97eba2)
-![image](https://github.com/user-attachments/assets/ca6efa97-bb39-418a-9dcb-d81e0f6c5a91)
-- 앞서 보았던 네트워크 연결 문제가 해결됨(워커노드에서는 kubectl 명령어를 사용할 수 없다.)
-
-![image](https://github.com/user-attachments/assets/ba3ff20e-0ac6-4129-9d74-f74e51e5e5a2)
-- 파드도 정상적으로 실행이 되는데, 접속이 되지 않는다.
-
-![image](https://github.com/user-attachments/assets/19116f83-e01e-4a4e-a502-268863d7bbb1)
-- 노드로 핑을 보냈을 때, 핑이 가지 않음을 확인함
-
-![image](https://github.com/user-attachments/assets/ee72d490-ef98-47e8-8933-40caf76254e0)
-- 노드의의 주소가 192.168.56.0/24이 아닌, 잘못 설정된 NAT IP 주소로 등록되어 있는 것이 원인(NAT IP를 건들지 않아도, 10.0.2.15로 동일하기 때문에 192.168.56.0/24로 변경을 해야함)
-- 마스터노드, 워커노드에서 모두 진행해야한다.
+![image](https://github.com/user-attachments/assets/17f3d894-7728-467d-9525-e5efc0bbee3b)
+- 노드의 Internal IP를 192.168.56.0/24 으로 변경하자
 - `sudo vim /usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf`
 
 ![image](https://github.com/user-attachments/assets/e3b272fd-bdd8-40e3-ab40-2203ff61d3a0)
@@ -310,17 +263,14 @@ sudo systemctl restart kubelet
 ```
 - 이 과정을 워커노드에서도 진행한다.
 
-![image](https://github.com/user-attachments/assets/b51506f0-a876-4180-8a75-ca3002c7f219)
-- `kubectl exec -it myapp-pod /bin/sh` : /bin/bash는 없다고 해서 /sh이용
+![image](https://github.com/user-attachments/assets/9ff78177-6907-4265-8431-c829db50e117)
+- 이제 생성된 파드를 확인해본다.
 
-![image](https://github.com/user-attachments/assets/9c4c08a1-8af2-4369-b7a5-62c34654b06a)
-- 정상적으로 파드 접속이 이루어졌다!
+![image](https://github.com/user-attachments/assets/a65da118-6576-408e-b2d5-72405506c7fd)
+- Calico Node의 상태가 0/1 running인 상태
+- `kubectl describe pods -n kube-system [ Pod Id ]`
 
-![image](https://github.com/user-attachments/assets/97c1dba4-3c59-45e3-9bbf-2e7db8a35a1f)
-- 그러나 calico-node 0/1은 변하지 않는 상태
-- `kubectl describe pods [pod name]'
-
-![image](https://github.com/user-attachments/assets/b662a932-0fc5-420b-bc84-21a11b500260)
+![image](https://github.com/user-attachments/assets/2581f614-1947-4377-ae63-dba8e2d3be29)
 - BIRD is not ready: BGP not ~ 오류는 calico-node가 nic 인터페이스가 2개일 때 어떤 인터페이스를 찾아야할지 몰라서 발생하는 에러이다.
 - `kubectl set env daemonset/calico-node -n kube-system IP_AUTODETECTION_METHOD=interface=enp0s8` : calico-node가 enp0s8 NIC으로 설정되게함
 - 그래도 안됨
