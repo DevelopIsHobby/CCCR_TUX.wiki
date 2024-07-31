@@ -194,8 +194,6 @@ sudo systemctl status kubelet.service
 ```
 ![image](https://github.com/user-attachments/assets/cab21d4f-ab05-4e71-ae67-96488a5887b3)
 ![image](https://github.com/user-attachments/assets/937e3a1e-dd86-40ce-a14e-ff698924a7eb)
-![image](https://github.com/user-attachments/assets/7256f723-f53b-4211-9249-d4cd695ed6d3)
-![image](https://github.com/user-attachments/assets/4a15c918-6709-4858-925b-c4bb87134c67)
 
 # Master Node 구성
 > kubeadm을 통해 Control-Plane 설정을 완료하면 Worker Node의 Join키가 발급되고 해당 키로 Worker Node를 등록할 수 있다.
