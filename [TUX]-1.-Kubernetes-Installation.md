@@ -271,22 +271,20 @@ sudo systemctl restart kubelet
 - `kubectl describe pods -n kube-system [ Pod Id ]`
 
 ![image](https://github.com/user-attachments/assets/2581f614-1947-4377-ae63-dba8e2d3be29)
-- BIRD is not ready: BGP not ~ 오류는 calico-node가 nic 인터페이스가 2개일 때 어떤 인터페이스를 찾아야할지 몰라서 발생하는 에러이다.
-- `kubectl set env daemonset/calico-node -n kube-system IP_AUTODETECTION_METHOD=interface=enp0s8` : calico-node가 enp0s8 NIC으로 설정되게함
-- 그래도 안됨
-- kube-control에 있는 calico-node만 살아있는 것을 발견
-- 각 노드에 아래 과정 진행
 ```
-sudo mkdir -p /etc/containerd
-sudo containerd config default | sudo tee /etc/containerd/config.toml
-sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
-sudo systemctl restart containerd
-sudo systemctl restart kubelet
+kubectl describe pod calico-node-65tld -n kube-system
+...
+calico/node is not ready: BIRD is not ready: BGP not established with <node-ip>
 ```
-
-![image](https://github.com/user-attachments/assets/97c658dd-a155-44e3-8d5b-cc6c6a644b07)
-- Containerd와 docker 충돌이 원인이었음..
-- 모든 파드 활성화 완료
+- BIRD는 `Calico`의 모듈 중 하나로 쿠버네티스의 모든 노드에서 실행되는 BGP 데몬 프로세스이다. 
+- BGP는 `Border Gateway Protocol`의 약자로, 네트워크 상의 A지점에서 B지점으로 가는 최단 경로를 탐색하기 위해 라우터들이 주고받는 라우팅 정보를 정의하는 프로토콜이다. BIRD는 `Calico`에서 노드 별로 네트워크 라우팅 정보를 갱신한다.
+- `Clico`는 내부적으로 목적지 파드가 위치한 노드를 찾기 위해 BGP 프로토콜을 활용한다. 따라서 BGP 피어링을 위한 179번 포트에 대한 방화벽 정책을 허용해야한다.
+```
+sudo firewall-cmd --permanent --zone=public --add-port=179/tcp
+sudo firewall-cmd --reload
+```
+![image](https://github.com/user-attachments/assets/2c2016c6-dedd-444d-b043-2a7752be9480)
+- 모든 파드가 활성화된 모습
 
 
 ## Worker Node 등록
