@@ -11,7 +11,7 @@ sudo apt-get install containerd
 ```
 
 ```
-kubeadm init --container-runtime=remote --container-runtime-endpoint=unix:///run/containerd/containerd.sock
+kubeadm init
 ```
 # CRI-O 설치 및 설정
 
