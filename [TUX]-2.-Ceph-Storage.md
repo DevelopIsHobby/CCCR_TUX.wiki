@@ -40,7 +40,7 @@ Rook 클러스터를 디버깅하고 관리하기 위한 툴박스 파드를 배
 - ceph-cluster.yaml:
 Ceph 스토리지 클러스터를 설정하기 위한 예제 파일입니다. Ceph은 Rook이 지원하는 주요 스토리지 백엔드 중 하나입니다.
 
-- ceph-filesystem.yaml, ceph-block-pool.yaml, ceph-object-store.yaml:
+- ceph-filesystem.yaml, ceph-block-pool.yaml:
 각각 Ceph 파일시스템, 블록 스토리지, 오브젝트 스토리지를 설정하기 위한 예제 파일들입니다.
 
 - storageclass.yaml:
