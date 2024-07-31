@@ -258,6 +258,7 @@ dashboard:
 ```
 
 노드 포트 추가
+(로드밸런서를 사용하려면 metallb 설치한 다음 설정)
 
 ```
 apiVersion: v1
