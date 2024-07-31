@@ -119,4 +119,7 @@ kubectl get pod,pvc,pv,service
 
 ![image](https://github.com/user-attachments/assets/8ad3c2f5-e747-43e0-a686-29fcc0de34d1)
 
+Shell에서 테이블 생성
+
+![image](https://github.com/user-attachments/assets/706cde61-cf71-474d-808e-c41220aee1be)
 
