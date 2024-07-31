@@ -12,7 +12,7 @@ Rook은 분산 스토리지 시스템을 self-managing, self-scaling, self-heali
 # Ceph 스토리지 설정하기
 
 
-주의! 설정하기에 앞서 Ceph에 사용할 디스크를 미리 각 노드에 추가해주어야 한다
+**주의! 설정하기에 앞서 Ceph에 사용할 디스크를 미리 각 노드에 추가해주어야 한다**
 
 다음의 설정은 마스터 노드에서만 실행한다
 
@@ -247,3 +247,6 @@ kubectl port-forward -n rook-ceph svc/rook-ceph-mgr-dashboard 8443:8443
 
 ```
 
+# 주의) 필요 없더라도 rook-ceph 네임스페이스를 삭제하지 말 것
+
+삭제하면 terminating 상태에서 멈추고 아주 귀찮은 작업이 발생
