@@ -123,3 +123,95 @@ Shell에서 테이블 생성
 
 ![image](https://github.com/user-attachments/assets/706cde61-cf71-474d-808e-c41220aee1be)
 
+# 데이터 전송하기
+
+마스터 노드에서 실행
+
+```
+sudo apt-get install sshpass
+ssh-keygen -t rsa
+sudo ssh -l sys -p <5652에 대응되는 포트> <Control Node IP>  ssh-key add `cat ~/.ssh/id_rsa.pub`
+
+# 비밀번호는 manager로 입력
+
+# 접속 테스트
+
+ssh -l sys -p <포트> <Control Node IP> 'show tables';
+```
+
+
+
+###가짜 센서 데이터 생성 후 입력하기
+
+fakedata.py
+```
+import random
+import time
+from datetime import datetime
+import subprocess
+
+
+hostname = '192.168.56.11'
+port = 31429
+username = 'sys'
+password = 'manager'
+key_file = '/home/vagrant/.ssh/id_rsa.pub'
+
+
+class FakeDHTSensor:
+    def __init__(self, initial_temperature=25, initial_humidity=60):
+        self.temperature = initial_temperature
+        self.humidity = initial_humidity
+
+    def read(self):
+        # 온도와 습도를 약간씩 변동시킵니다
+        self.temperature += random.uniform(-0.5, 0.5)
+        self.humidity += random.uniform(-1, 1)
+
+        # 온도와 습도가 현실적인 범위를 벗어나지 않도록 합니다
+        self.temperature = max(min(self.temperature, 40), 0)
+        self.humidity = max(min(self.humidity, 100), 20)
+
+        # 가끔 읽기 실패를 시뮬레이션합니다
+        if random.random() < 0.05:  # 5% 확률로 실패
+            return None, None
+
+        return round(self.humidity, 1), round(self.temperature, 1)
+
+def main():
+    sensor = FakeDHTSensor()
+
+    while True:
+        humidity, temperature = sensor.read()
+        now  = datetime.now()
+        formatted_now = now.timestamp()
+
+        if humidity is not None and temperature is not None:
+            cmd = f'sshpass -p {password} ssh -l {username} -p {port} {hostname} "insert into DHTDATA values({formatted_now}, {temperature}, {humidity})"'
+            print(cmd)
+            result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            print("Command Output:")
+            print(result.stdout)
+        else:
+            print('Failed to get reading. Try again!')
+        
+        time.sleep(2)  # 2초 대기
+
+if __name__ == "__main__":
+    main()
+
+```
+
+sudo python3 fakedata.py
+
+
+![image](https://github.com/user-attachments/assets/b25a0161-0cb6-4cbd-b639-927a074a3e60)
+
+
+마크베이스 Shell에서 확인할 수 있다
+
+```
+walk --tz local 'select * from dhtdata order by time desc';
+```
+
+![image](https://github.com/user-attachments/assets/a90a3c62-e405-41a7-a6dd-c66d74f012b7)
