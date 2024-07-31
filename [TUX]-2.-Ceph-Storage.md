@@ -253,7 +253,7 @@ kubectl edit CephCluster rook-ceph -n rook-ceph
 
 dashboard:
     enabled: true
-    ssl: true  # http 환경에서 사용하려면 false로 수정
+    ssl: true  # http로 사용하려면 false로 수정
 
 ```
 
