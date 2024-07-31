@@ -247,9 +247,51 @@ kubectl patch storageclasses.storage.k8s.io rook-ceph-block -p '{"metadata": {"a
 - Rook은 Ceph 대시보드를 활성화하여 클러스터의 상태를 웹에서 확인 할 수 있도록 한다.
 
 ```
-kubectl port-forward -n rook-ceph svc/rook-ceph-mgr-dashboard 8443:8443
+# rook-ceph 서비스의 설정을 수정해야 한다
+
+kubectl edit CephCluster rook-ceph -n rook-ceph
+
+dashboard:
+    enabled: true
+    ssl: true  # http 환경에서 사용하려면 false로 수정
 
 ```
+
+노드 포트 추가
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: rook-ceph-mgr-dashboard-external-https
+  namespace: rook-ceph
+  labels:
+    app: rook-ceph-mgr
+    rook_cluster: rook-ceph
+spec:
+  ports:
+  - name: dashboard
+    port: 7000
+    protocol: TCP
+    targetPort: 7000
+  selector:
+    app: rook-ceph-mgr
+    rook_cluster: rook-ceph
+  sessionAffinity: None
+  type: NodePort
+```
+설정이 완료되면 노드 포트를 통해 대시보드에 접속할 수 있다
+
+계정: admin
+비밀번호: 아래 명령어로 확인
+
+```
+kubectl get secret rook-ceph-dashboard-password -n rook-ceph -o yaml | grep "password:" | awk '{print $2}' | base64 --decode
+```
+![image](https://github.com/user-attachments/assets/8207bb9f-7b44-43bd-8cb1-3319901708e6)
+
+
+
 
 # 주의) 필요 없더라도 rook-ceph 네임스페이스를 삭제하지 말 것
 
