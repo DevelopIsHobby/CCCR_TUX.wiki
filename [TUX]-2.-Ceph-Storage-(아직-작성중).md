@@ -154,6 +154,8 @@ spec:
     activeCount: 1
     activeStandby: true
 ```
+
+```
 # 스토리지클래스 생성
 
 apiVersion: storage.k8s.io/v1
