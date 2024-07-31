@@ -207,7 +207,7 @@ metadata:
   name: my-cephfs-pvc
 spec:
   accessModes:
-    - ReadWriteMany
+    - ReadWriteMany # 블록 스토리지를 사용하면 ReadWriteOnce
   resources:
     requests:
       storage: 5Gi
