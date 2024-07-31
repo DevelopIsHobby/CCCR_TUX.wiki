@@ -204,7 +204,7 @@ spec:
   resources:
     requests:
       storage: 5Gi
-  storageClassName: rook-ceph-filesystem
+  storageClassName: rook-ceph-filesystem # 생성한 스토리지 클래스에 따라 변경
 
 ```
 - 파드와 PVC 연결
