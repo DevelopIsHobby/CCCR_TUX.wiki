@@ -49,6 +49,11 @@ kubectl -n rook-ceph get pod
 ```
 ![image](https://github.com/user-attachments/assets/4b393a1c-83ba-4008-8d99-24bca0c4cdc2)
 
+### 디버깅용 툴박스 파드 생성
+
+```
+kubectl create -f toolbox.yaml
+```
 
 ## 스토리지 클래스 생성
 
