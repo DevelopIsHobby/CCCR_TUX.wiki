@@ -288,7 +288,7 @@ spec:
 ```
 kubectl get secret rook-ceph-dashboard-password -n rook-ceph -o yaml | grep "password:" | awk '{print $2}' | base64 --decode
 ```
-![image](https://github.com/user-attachments/assets/8207bb9f-7b44-43bd-8cb1-3319901708e6)
+![image](https://github.com/user-attachments/assets/843001e9-65e8-4dd0-8391-0e0feb820446)
 
 
 
