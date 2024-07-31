@@ -19,7 +19,22 @@ cd rook/cluster/examples/kubernetes/ceph/
 kubectl create -f crds.yaml -f common.yaml -f operator.yaml
 kubectl create -f cluster.yaml
 ```
+git clone으로 가져오는 파일 설명(/deploy/examples)
 
+cluster.yaml:
+이 파일은 Rook 클러스터의 기본 설정을 정의합니다. 스토리지 노드, 리소스 요구사항, 네트워크 설정 등을 포함합니다.
+operator.yaml:
+Rook 오퍼레이터를 배포하기 위한 YAML 파일입니다. 오퍼레이터는 Rook 클러스터의 라이프사이클을 관리합니다.
+common.yaml:
+공통 리소스(예: CRDs, RBAC 규칙)를 정의하는 파일입니다.
+toolbox.yaml:
+Rook 클러스터를 디버깅하고 관리하기 위한 툴박스 파드를 배포하는 파일입니다.
+ceph-cluster.yaml:
+Ceph 스토리지 클러스터를 설정하기 위한 예제 파일입니다. Ceph은 Rook이 지원하는 주요 스토리지 백엔드 중 하나입니다.
+ceph-filesystem.yaml, ceph-block-pool.yaml, ceph-object-store.yaml:
+각각 Ceph 파일시스템, 블록 스토리지, 오브젝트 스토리지를 설정하기 위한 예제 파일들입니다.
+storageclass.yaml:
+쿠버네티스 StorageClass를 정의하는 파일로, 동적 프로비저닝을 가능하게 합니다.
 
 ## 스토리지 클래스 생성
 
