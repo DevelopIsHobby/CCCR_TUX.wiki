@@ -43,5 +43,5 @@ kubectl apply -f metallb-config.yaml
 kubectl get pod -n metallb-system
 ```
 ![image](https://github.com/user-attachments/assets/12b9e210-2138-4b73-8f15-b6aeb6101e2c)
-
+- 정상 설치된 줄 알았으나 컨트롤러에서 계속 에러가 발생, VMware workstation pro로 변경하여 다시 진행할 예정(가상머신을 잘못 만든 것 같다)
 
