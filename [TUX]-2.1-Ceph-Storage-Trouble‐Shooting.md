@@ -16,3 +16,5 @@
 - vagrant로 가상머신을 만들었을 때는 정상적으로 생성되므로, 가상머신 생성부터 문제가 있는 것 같음
 - VM -> VMware workstation pro로 옮겨서 가상머신 생성부터 다시 진행할 예정
 
+![image](https://github.com/user-attachments/assets/3b006726-0878-4b68-84aa-5c4526bcf84f)
+- VMware에서 브릿지 네트워크를 이용해 만드니 rock-ceph-operator가 잘 만들어졌다. 역시 가상머신 네트워크 설정이 잘못되었던 듯
