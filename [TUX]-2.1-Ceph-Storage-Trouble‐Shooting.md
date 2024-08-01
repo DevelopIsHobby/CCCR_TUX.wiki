@@ -1,0 +1,15 @@
+## Ceph-operator Error
+![image](https://github.com/user-attachments/assets/d4352390-d51a-4166-b943-5846c1525fc0)
+![image](https://github.com/user-attachments/assets/df5b5a17-fadc-4ffa-b2a9-acb69e29ded4)
+
+- 만약 이처럼 operator 파드에 CrashLoopBackoff가 발생하고, log를 살펴봤을 때 `Get "https://10.96.0.1:443/api/v1/namespaces/rook-ceph/configmaps/rook-ceph-csi-detect-version": dial tcp 10.96.0.1:443: i/o timeout` 같이 `10.96.0.1`에 접근하지 못한다는 메세지가 있으면, 이는 파드와 API Server간에 통신이 되지 않는 상태이다.
+- 해결방법은 찾지 못했으며, 다음날 컴퓨터를 다시 켜보니 통신이 잘 이루어졌다...
+
+![image](https://github.com/user-attachments/assets/0dc2258f-68f3-4ff5-a1ab-e6dbff6bf3d4)
+- 그러나 `kubectl create -f cluster.yaml` 명령 실행 후 OSD 파드가 생성되지 않음
+
+![image](https://github.com/user-attachments/assets/3925213a-5f5f-4c94-a7fc-14ab04e24b63)
+- `kubectl -n rook-ceph logs -l app=rook-ceph-operator -f`을 살펴보면 `detecting the ceph csi image version for image "quay.io/cephcsi/cephcsi:v3.11.0"` 이미지를 못찾는 것 같다.(저기서 로그가 더 진행되지 않음)
+
+![image](https://github.com/user-attachments/assets/edbb7436-986e-42d0-9110-7dd626a3fa9f)
+
