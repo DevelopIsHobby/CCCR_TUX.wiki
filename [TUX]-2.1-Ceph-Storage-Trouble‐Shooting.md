@@ -12,4 +12,7 @@
 - `kubectl -n rook-ceph logs -l app=rook-ceph-operator -f`을 살펴보면 `detecting the ceph csi image version for image "quay.io/cephcsi/cephcsi:v3.11.0"` 이미지를 못찾는 것 같다.(저기서 로그가 더 진행되지 않음)
 
 ![image](https://github.com/user-attachments/assets/edbb7436-986e-42d0-9110-7dd626a3fa9f)
+- 파드들을 모두 삭제하고 다시 opeator부터 실행하자, 어제와 동일한 에러가 발생
+- vagrant로 가상머신을 만들었을 때는 정상적으로 생성되므로, 가상머신 생성부터 문제가 있는 것 같음
+- VM -> VMware workstation pro로 옮겨서 가상머신 생성부터 다시 진행할 예정
 
