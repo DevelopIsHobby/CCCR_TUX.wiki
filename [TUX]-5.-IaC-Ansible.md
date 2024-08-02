@@ -209,11 +209,8 @@ k8s.yaml
             dest: /etc/containerd/config.toml
 
         - name: Update containerd config to use systemd cgroup
-          lineinfile:
-            path: /etc/containerd/config.toml
-            regexp: '^SystemdCgroup = false'
-            line: 'SystemdCgroup = true'
-
+          command: sed -i 's/ SystemdCgroup = false/ SystemdCgroup = true/' /etc/containerd/config.toml
+        
         - name: Restart containerd service
           service:
             name: containerd
