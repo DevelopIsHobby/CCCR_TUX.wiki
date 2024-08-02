@@ -303,3 +303,27 @@ master.yaml
       become: no
 
 ```
+
+
+worker.yaml (아직 사용 x)
+
+```
+---
+- name: Join Kubernetes cluster
+  hosts: worker
+  become: yes
+  vars:
+    master_ip: "192.168.56.11"
+    token: "uzwq5y.d7b3cnrgvsfv05gb"
+    ca_cert_hash: "74b3e2a93d88c9ef7154382467962df17695a0fa8bb3591c32c58817fd9df813"
+  tasks:
+    - name: Join the Kubernetes cluster
+      command: kubeadm join {{ master_ip }}:6443 --token {{ token }} --discovery-token-ca-cert-hash sha256:{{ ca_cert_hash }}
+
+    - name: Ensure kubelet is started
+      service:
+        name: kubelet
+        state: started
+        enabled: yes
+
+```
