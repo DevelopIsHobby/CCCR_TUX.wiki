@@ -284,6 +284,15 @@ sudo firewall-cmd --reload
 ![image](https://github.com/user-attachments/assets/2c2016c6-dedd-444d-b043-2a7752be9480)
 - 모든 파드가 활성화된 모습
 
+
+## Worker Node 등록
+### 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
+```
+sudo kubeadm join 192.168.56.21:6443 --token ufihxz.wdmlmck94uy22f7e --discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
+```
+- 위 과정을 각 노드에서 진행한다.
+
+
 ## Yona guide에 따른 쿠버네티스 설치
 - 도커 설치
 ```
@@ -392,11 +401,4 @@ sudo kubeadm join <Control Node IP>:6443 --token <Token> \
 ex)sudo kubeadm join 192.168.1.192:6443 --token wpqn43.mn2mnm56mgzijgrb \
   --discovery-token-ca-cert-hash sha256:a12554e8f2be45d7329b252dfa9035c54afe98ca09e2df631ae7e452c889a243
 ```
-
-## Worker Node 등록
-### 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
-```
-sudo kubeadm join 192.168.56.21:6443 --token ufihxz.wdmlmck94uy22f7e --discovery-token-ca-cert-hash sha256:3f65793c7d14c3f3307463d2b8e2ae7847678dc217211d8046c92237508731c3 
-```
-- 위 과정을 각 노드에서 진행한다.
 
