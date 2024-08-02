@@ -311,17 +311,27 @@ kubectl get secret rook-ceph-dashboard-password -n rook-ceph -o yaml | grep "pas
 ![image](https://github.com/user-attachments/assets/843001e9-65e8-4dd0-8391-0e0feb820446)
 
 
-### Yona guide에 따른 대시보드 접속
+### Yona guide에 따른 대시보드 접속(로드 밸런서 접속)
 ```
 # 대시보드 접속 서비스 생성
-sed -i "s/LoadBalancer/NodePort/g" dashboard-loadbalancer.yaml
 kubectl apply -f dashboard-loadbalancer.yaml
 
 # 대시보드 비밀번호 확인
 kubectl -n rook-ceph get secret rook-ceph-dashboard-password -o yaml | grep "password:" | awk '{print $2}' | base64 --decode
 
 kubectl get service -n rook-ceph
+
 ```
+![image](https://github.com/user-attachments/assets/cebd6e53-1b49-40e7-93ad-4a3e65ac0b2e)
+
+
+- https:// :<8443에 대응하는 포트>로 접속
+- ex) https://192.168.1.192:8443/
+- ID : admin
+- P/W : 확인한 비밀번호
+
+![image](https://github.com/user-attachments/assets/3a49f3a5-2654-461f-b81b-aadb8a74200f)
+
 
 # 주의) 필요 없더라도 rook-ceph 네임스페이스를 삭제하지 말 것
 
