@@ -66,7 +66,8 @@ OSD 파드는 Running 상태여야 하고 OSD-prepare 파드는 Completed 상태
 OSD-prepare 파드는 3개가 있는데 OSD 파드가 부족하다면 오퍼레이터에 의해 skip된 것이다
 
 ![image](https://github.com/user-attachments/assets/f92f6bb9-de35-48d2-b5ba-fd2a47f63f26)
-
+![image](https://github.com/user-attachments/assets/74f57baa-62b4-4eb7-9116-9aef656ff147)
+- 모든 파드가 활성화 된 모습
 ### 디버깅용 툴박스 파드 생성
 
 ```
