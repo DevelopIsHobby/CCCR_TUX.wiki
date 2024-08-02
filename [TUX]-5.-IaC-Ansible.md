@@ -338,3 +338,33 @@ worker.yaml
         state: started
         enabled: yes
 ```
+
+ceph.yaml
+
+```
+---
+- name: Deploy Rook on Kubernetes
+  hosts: control
+  become: yes
+  tasks:
+    - name: Create CRDs, common, and operator
+      command: kubectl apply -f crds.yaml -f common.yaml -f operator.yaml
+      args:
+        chdir: /rook/deploy/examples
+
+    - name: Create Rook cluster
+      command: kubectl apply -f cluster.yaml
+      args:
+        chdir: rook/deploy/examples
+
+    - name: Apply Rook CSI RBD StorageClass
+      command: kubectl apply -f storageclass.yaml
+      args:
+        chdir: /rook/deploy/examples/csi/rbd
+
+    - name: Apply dashboard-nodeport.yaml
+      command: kubectl apply -f dashboard-nodeport.yaml
+      args:
+        chdir: /rook/deploy/examples
+
+```
