@@ -27,8 +27,11 @@
 ![image](https://github.com/user-attachments/assets/2a137078-b712-4f22-9db4-1468fa7c198b)
 - 하드디스크
 
-![image](https://github.com/user-attachments/assets/32bedb5c-c51a-4241-b25a-8db2b3a7bcfe)
-- 네트워크
+
+![image](https://github.com/user-attachments/assets/521a6b91-55a4-4605-8944-1bbe877e9204)
+![image](https://github.com/user-attachments/assets/c7215771-c717-4881-8f03-3375c25efc72)
+- 네트워크 : NAT 네트워크는 가상머신끼리 모두 동일한 IP를 부여받아 통신이 불가능하다 -> 쿠버네티스 클러스터에서 노드끼리 통신이 안됨
+- NAT Network는 서로 다른 IP 주소를 부여받아 노드끼리 통신이 가능해짐
 
 ![image](https://github.com/user-attachments/assets/e751eb3d-a99e-45a3-9f71-916328adc785)
 ![image](https://github.com/user-attachments/assets/1e5b2dc2-227b-4bff-8405-1206b3eb8cdd)
