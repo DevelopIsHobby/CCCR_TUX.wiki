@@ -212,7 +212,7 @@ sudo kubeadm init
 sudo kubeadm init \
   --control-plane-endpoint 192.168.56.11 \
   --apiserver-advertise-address 192.168.56.11 \
-  --pod-network-cidr 192.168.0.0/16
+  --pod-network-cidr 10.244.0.0/16
 
 # 위 명령어 실행 결과로 토큰, 해시키 발급
 # kubeadm join 192.168.56.11:6443 --token sbdvpt.qopkwrl32zmpy2xu \
