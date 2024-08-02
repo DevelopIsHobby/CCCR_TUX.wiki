@@ -23,7 +23,7 @@ Rook은 분산 스토리지 시스템을 self-managing, self-scaling, self-heali
 ```
 git clone --single-branch --branch release-1.6 https://github.com/rook/rook
 cd rook/cluster/examples/kubernetes/ceph/
-kubectl create -f crds.yaml -f common.yaml -f operator.yaml
+kubectl create -f crds.yaml -f common.yaml -f operator.yaml    # 바로 안만들어질 땐 만들어진 후 cluster.yaml 실행
 kubectl create -f cluster.yaml
 ```
 git clone으로 가져오는 파일 설명(/deploy/examples)
