@@ -13,7 +13,7 @@
 
 ![image](https://github.com/user-attachments/assets/edbb7436-986e-42d0-9110-7dd626a3fa9f)
 - 파드들을 모두 삭제하고 다시 opeator부터 실행하자, 어제와 동일한 에러가 발생
-- vagrant로 가상머신을 만들었을 때는 정상적으로 생성되므로, 가상머신 생성부터 문제가 있는 것 같음
+- vagrant로 가상머신을 만들고 Kubespary로 쿠버네티스 클러스터를 구성하면 정상적으로 생성되므로, 가상머신 생성부터 문제가 있는 것 같음
 - VM -> VMware workstation pro로 옮겨서 가상머신 생성부터 다시 진행할 예정
 
 ![image](https://github.com/user-attachments/assets/3b006726-0878-4b68-84aa-5c4526bcf84f)
