@@ -310,20 +310,32 @@ worker.yaml (아직 사용 x)
 ```
 ---
 - name: Join Kubernetes cluster
-  hosts: worker
-  become: yes
-  vars:
-    master_ip: "192.168.56.11"
-    token: "uzwq5y.d7b3cnrgvsfv05gb"
-    ca_cert_hash: "74b3e2a93d88c9ef7154382467962df17695a0fa8bb3591c32c58817fd9df813"
+  hosts: control
+  become: no
   tasks:
+    - name: Get token and cert hash from the master
+      shell: |
+        MASTER_IP=$(kubectl cluster-info | grep 'Kubernetes control plane' | awk '{print $NF}' | sed -E 's/https?:\/\/([^:]+):.*/\1/')
+        MASTER_IP=$(echo $MASTER_IP | sed 's/\x1b\[[0-9;]*m//g')
+        TOKEN=$(kubeadm token list | grep 'token' | awk '{print $1}')
+        CA_CERT_HASH=$(openssl x509 -pubkey -in /etc/kubernetes/pki/ca.crt | openssl rsa -pubin -outform der | sha256sum | awk '{print "sha256:" $1}')
+        echo $MASTER_IP
+        echo $TOKEN
+        echo $CA_CERT_HASH
+      register: k8s_info
+
     - name: Join the Kubernetes cluster
-      command: kubeadm join {{ master_ip }}:6443 --token {{ token }} --discovery-token-ca-cert-hash sha256:{{ ca_cert_hash }}
+      set_fact:
+        master_ip: "{{ k8s_info.stdout_lines[0] }}"
+        token: "{{ k8s_info.stdout_lines[1] }}"
+        ca_cert_hash: "{{ k8s_info.stdout_lines[2] }}"
+
+    - name: Join the Kubernetes cluster
+      command: kubeadm join {{ master_ip }}:6443 --token {{ token }} --discovery-token-ca-cert-hash {{ ca_cert_hash }}
 
     - name: Ensure kubelet is started
       service:
         name: kubelet
         state: started
         enabled: yes
-
 ```
