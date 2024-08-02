@@ -71,9 +71,6 @@ control-node
 worker-node
 ```
 
-
-```
-
 docker.yaml
 
 ansible-playbook docker.yaml
