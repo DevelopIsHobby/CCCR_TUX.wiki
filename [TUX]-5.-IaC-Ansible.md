@@ -302,13 +302,13 @@ master.yaml
 ```
 
 
-worker.yaml (아직 사용 x)
+worker.yaml
 
 ```
 ---
 - name: Join Kubernetes cluster
-  hosts: control
-  become: no
+  hosts: worker
+  become: yes
   tasks:
     - name: Get token and cert hash from the master
       shell: |
