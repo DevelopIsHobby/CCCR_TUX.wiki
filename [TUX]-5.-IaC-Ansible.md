@@ -1,5 +1,25 @@
 컨트롤 노드에서 진행
 
+# 사전 준비 작업
+
+### 모든 노드에서
+
+```
+cat << EOF | sudo tee /etc/sudoers.d/$(whoami)
+$(whoami) ALL=(ALL) NOPASSWD: ALL
+EOF
+```
+
+### 마스터 노드에서
+
+```
+ssh-keygen -t rsa
+
+ssh-copy-id $(whoami)@192.168.56.11
+ssh-copy-id $(whoami)@192.168.56.21
+ssh-copy-id $(whoami)@192.168.56.22
+ssh-copy-id $(whoami)@192.168.56.23
+
 ## ansible 설치
 
 sudo apt update
@@ -7,7 +27,7 @@ sudo apt update
 sudo apt install ansible
 
 
-사용자의 홈 디렉토리에서
+## 사용자의 홈 디렉토리에서
 
 git clone https://github.com/ax0413/ansible
 
@@ -16,9 +36,6 @@ ansible-playbook 명령어로 실행해주면 된다
 아래의 내용은 구성파일
 
 ------------------------------------
-
-
-## ansible 설정
 
 mkdir project
 
@@ -29,7 +46,6 @@ vi ansible.cfg
 ```
 [defaults]                        
 inventory = ./inventory
-# 로그인할 user
 remote_user = devops
 ask_pass = false               
 [privilege_escalation]         
@@ -53,25 +69,7 @@ control-node
 worker-node
 ```
 
-VM ubuntu 설치할 때 username을 devops로 입력한 경우
 
-모든 노드에서
-
-```
-cat << EOF | sudo tee /etc/sudoers.d/devops
-devops ALL=(ALL) NOPASSWD: ALL
-EOF
-```
-
-마스터 노드에서
-
-```
-ssh-keygen -t rsa
-
-ssh-copy-id devops@192.168.56.11
-ssh-copy-id devops@192.168.56.21
-ssh-copy-id devops@192.168.56.22
-ssh-copy-id devops@192.168.56.23
 ```
 
 docker.yaml
