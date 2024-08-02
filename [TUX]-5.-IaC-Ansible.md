@@ -368,3 +368,18 @@ ceph.yaml
         chdir: /rook/deploy/examples
 
 ```
+
+machbase.yaml
+
+```
+---
+- name: install DB
+  hosts: control
+  become: yes
+  tasks:
+    - name: apply machbase.yaml
+      command: kubectl apply -f machbase-neo.yaml
+      args:
+        chdir: ansible/machbase
+
+```
