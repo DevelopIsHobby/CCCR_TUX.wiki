@@ -20,6 +20,8 @@ ssh-copy-id $(whoami)@192.168.56.21
 ssh-copy-id $(whoami)@192.168.56.22
 ssh-copy-id $(whoami)@192.168.56.23
 
+```
+
 ## ansible 설치
 
 sudo apt update
