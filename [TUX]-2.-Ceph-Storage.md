@@ -93,8 +93,6 @@ spec:
 ---
 ```
 
-- 스토리지 클래스 생성
-
 ```
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -204,6 +202,14 @@ parameters:
 reclaimPolicy: Delete
 
 ```
+### Yona Guide에 따른 스토리지 클래스 생성
+```
+kubectl apply -f ~/rook/deploy/examples/csi/rbd/storageclass.yaml
+
+kubectl get storageclasses.storage.k8s.io
+```
+![image](https://github.com/user-attachments/assets/2d626a24-a9b8-4557-9e94-ac2e69ad5dfb)
+
 ---------------
 
 ### Pod에서 Ceph 스토리지에 접근(공통)
@@ -302,7 +308,17 @@ kubectl get secret rook-ceph-dashboard-password -n rook-ceph -o yaml | grep "pas
 ![image](https://github.com/user-attachments/assets/843001e9-65e8-4dd0-8391-0e0feb820446)
 
 
+### Yona guide에 따른 대시보드 접속
+```
+# 대시보드 접속 서비스 생성
+sed -i "s/LoadBalancer/NodePort/g" dashboard-loadbalancer.yaml
+kubectl apply -f dashboard-loadbalancer.yaml
 
+# 대시보드 비밀번호 확인
+kubectl -n rook-ceph get secret rook-ceph-dashboard-password -o yaml | grep "password:" | awk '{print $2}' | base64 --decode
+
+kubectl get service -n rook-ceph
+```
 
 # 주의) 필요 없더라도 rook-ceph 네임스페이스를 삭제하지 말 것
 
