@@ -8,78 +8,73 @@ sudo apt install python3 python3-pip
 pip install requests beautifulsoup4 pandas
 
 # 웹 크롤링 스크립트 작성
-cat << EOF | tee crawler.yaml
-import requests
+cat << EOF | tee weather.py
+
 from bs4 import BeautifulSoup
-import pandas as pd
-import time
+import requests
 
-def fetch_data(url):
-    # 웹 페이지 요청
-    response = requests.get(url)
-    soup = BeautifulSoup(response.text, 'html.parser')
-    
-    # 뉴스 출처 및 뉴스 제목 추출
-    data = []
-    
-    for box in soup.select('.rankingnews_box'):
-        # 뉴스 출처 이름 추출
-        source_name_element = box.select_one('.rankingnews_box_head .rankingnews_name')
-        if source_name_element:
-            source_name = source_name_element.get_text(strip=True)
-        else:
-            continue
-        
-        # 뉴스 제목 추출
-        news_titles = []
-        for title in box.select('.rankingnews_list .list_title'):
-            news_titles.append(title.get_text(strip=True))
-        
-        # 출처와 제목을 데이터에 추가
-        for title in news_titles:
-            data.append({
-                'source': source_name,
-                'title': title
-            })
-    
-    return data
+# 네이버 날씨 페이지 요청
+html = requests.get('https://search.naver.com/search.naver?query=날씨')
 
-def save_to_csv(data, filename):
-    # 데이터프레임 생성
-    df = pd.DataFrame(data)
-    
-    # CSV 파일로 저장 (기존 파일에 데이터를 추가)
-    df.to_csv(filename, mode='a', header=not pd.io.common.file_exists(filename), index=False, encoding='utf-8-sig')
+# BeautifulSoup 객체 생성
+soup = BeautifulSoup(html.text, 'html.parser')
 
-def print_data(data):
-    # 데이터 출력
-    sources = set()  # 출처를 저장할 집합
-    for idx, entry in enumerate(data, start=1):
-        if entry['source'] not in sources:
-            sources.add(entry['source'])
-            print(f"\n뉴스 출처: {entry['source']}")
-            print("뉴스 제목:")
-        
-        print(f"  {idx}. {entry['title']}")
+# 위치 정보
+address = soup.find('div', {'class': 'title_area _area_panel'}).find('h2',{'class', 'title'}).get_text(strip=True)
+print("위치 : " +  address)
 
-def main():
-    url = 'https://news.naver.com/main/ranking/popularDay.naver'  # 실제 URL로 변경
-    filename = 'news_data.csv'
-    
-    while True:
-        news_data = fetch_data(url)
-        save_to_csv(news_data, filename)
-        print(f"Data fetched and saved to {filename}")
-        print_data(news_data)  # 데이터를 콘솔에 출력
-        time.sleep(10)  # 10초 대기
 
-if __name__ == "__main__":
-    main()
+# 현재 온도
+weather_temp = soup.find('div', {'class': 'temperature_text'}).get_text(strip=True)
+print("온도 : " + weather_temp.strip()[5:])
+
+weather_data = soup.find('dl', {'class': 'summary_list'}).find_all('div',{'class':'sort'})
+# 체감 온도
+feeling_temp = weather_data[0].get_text(strip=True).strip()[2:]
+print("체감 온도 : " + feeling_temp)
+
+# 습도
+weather_wet = weather_data[1].get_text(strip=True).strip()[2:]
+print("습도 : " + weather_wet)
+
+# 날씨 상태
+weather_status = soup.find('span', {'class': 'weather before_slash'}).get_text(strip=True)
+print("날씨 상태 : " + weather_status)
+
+# 공기 상태
+weather_air = soup.find('ul', {'class': 'today_chart_list'})
+infos = weather_air.find_all('li',{'class': 'item_today'})
+
+# 미세먼지
+mini_dust = infos[0].get_text(strip=True).strip()[4:]
+print("미세먼지 : " + mini_dust)
+
+# 초미세먼지
+super_mini_dust = infos[1].get_text(strip=True).strip()[5:]
+print("초미세먼지 : " + super_mini_dust)
+
+# 자외선
+uv = infos[2].get_text(strip=True).strip()[3:]
+print("자외선 : " + uv)
+
+# 강수량
+weather_rain = soup.find('li', {'class': 'data'}).find('em', {'class','value'}).get_text(strip=True)
+print("강수량 : " + weather_rain)
+
+# 습도
+#weather_wet = soup.find('div', {'class':'data_inner'}).find('span', {'class':'num'}).get_text(strip=True)
+#print("습도 : " + weather_wet)
+
+# 시간
+weatherTime = soup.find('li', {'class' : '_li'}).find('dt',{'class':'time'}).get_text(strip=True)
+print("시간 : " + weatherTime)
+
 
 
 EOF
 ```
 ```
-python3 crawler.py
+python3 weather.py
 ```
-![image](https://github.com/user-attachments/assets/bce787fb-c396-460e-8f3c-aadbf2c6f0c5)
+
+![image](https://github.com/user-attachments/assets/3ce6e965-db31-400e-988f-a4cca9b3f469)
