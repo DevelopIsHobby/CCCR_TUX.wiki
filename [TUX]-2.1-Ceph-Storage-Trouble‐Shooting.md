@@ -20,3 +20,11 @@
 - VMware에서 브릿지 네트워크를 이용해 만드니 rock-ceph-operator가 잘 만들어졌다. 역시 가상머신 네트워크 설정이 잘못되었던 듯
 - VMware workstation pro를 사용하면서 노트북이 너무 버벅거려 다시 Oracle VM으로 변경
 - 기존에 NAT 네트워크를 이용해서 노드끼리 통신이 안됬던 것 같아 NAT Network로 변경해서 진행해봄
+
+![image](https://github.com/user-attachments/assets/eab5d961-9c25-4084-b0b5-379e59c11b33)
+![image](https://github.com/user-attachments/assets/a985da07-d2ac-4af2-933a-9be34b2d0def)
+- 가상머신을 NAT로 만들어서 가상머신끼리 통신이 안되었던 것이 문제가 맞았다.
+- NAT Network로 변경 후, rook-ceph-operator까지 바로 형성되었다.
+
+![image](https://github.com/user-attachments/assets/81a65eb1-152e-4cfc-a79d-d8379353992c)
+- OSD가 생성된 것을 통해 Ceph Stroage가 잘 구축된 것을 확인할 수 있었다.
