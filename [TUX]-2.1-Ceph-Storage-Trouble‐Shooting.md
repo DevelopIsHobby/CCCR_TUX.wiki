@@ -26,5 +26,5 @@
 - 가상머신을 NAT로 만들어서 가상머신끼리 통신이 안되었던 것이 문제가 맞았다.
 - NAT Network로 변경 후, rook-ceph-operator까지 바로 형성되었다.
 
-![image](https://github.com/user-attachments/assets/81a65eb1-152e-4cfc-a79d-d8379353992c)
+![image](https://github.com/user-attachments/assets/74f57baa-62b4-4eb7-9116-9aef656ff147)
 - OSD가 생성된 것을 통해 Ceph Stroage가 잘 구축된 것을 확인할 수 있었다.
