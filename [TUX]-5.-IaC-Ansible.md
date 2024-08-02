@@ -7,6 +7,17 @@ sudo apt update
 sudo apt install ansible
 
 
+사용자의 홈 디렉토리에서
+
+git clone https://github.com/ax0413/ansible
+
+ansible-playbook 명령어로 실행해주면 된다
+
+아래의 내용은 구성파일
+
+------------------------------------
+
+
 ## ansible 설정
 
 mkdir project
