@@ -25,21 +25,13 @@
 - 메모리 주의(마스터 노드, 워커노드)
 
 ![image](https://github.com/user-attachments/assets/2a137078-b712-4f22-9db4-1468fa7c198b)
-- 하드디스크
-
+- 네트워크 : NAT 네트워크는 가상머신끼리 모두 동일한 IP를 부여받아 통신이 불가능하다 -> 쿠버네티스 클러스터에서 노드끼리 통신이 안됨
+- NAT Network는 서로 다른 IP 주소를 부여받아 노드끼리 통신이 가능해짐
+- NAT로 하면 쿠버네티스 클러스터, Ceph스토리지가 제대로 만들어지지 않는다.
 
 ![image](https://github.com/user-attachments/assets/521a6b91-55a4-4605-8944-1bbe877e9204)
 ![image](https://github.com/user-attachments/assets/c7215771-c717-4881-8f03-3375c25efc72)
-- 네트워크 : NAT 네트워크는 가상머신끼리 모두 동일한 IP를 부여받아 통신이 불가능하다 -> 쿠버네티스 클러스터에서 노드끼리 통신이 안됨
-- NAT Network는 서로 다른 IP 주소를 부여받아 노드끼리 통신이 가능해짐
-
-![image](https://github.com/user-attachments/assets/e751eb3d-a99e-45a3-9f71-916328adc785)
-![image](https://github.com/user-attachments/assets/1e5b2dc2-227b-4bff-8405-1206b3eb8cdd)
-- 가상머신 생성 후 실행
-- enp0s8 IP 주소 설정
-
-![image](https://github.com/user-attachments/assets/eaf81350-87f1-4337-8e12-613cbb6613a2)
-- 미러 주소 변경
+- 미러 주소 변경(안해도됨)
 
 ![image](https://github.com/user-attachments/assets/f58f1d05-0bbf-4065-96dc-c84f848cbede)
 - USED DEVICES -> ubuntu-lv Size 22.99GB로 수정
@@ -51,32 +43,11 @@
 - 재부팅 후 우분투 실행 모습
 
 ![image](https://github.com/user-attachments/assets/ea4c2e1b-708d-428b-befa-72ae60331e05)
-- 메모리 2048MB로 조절한 워커노드 생성(kube-node1 복제)
+- 메모리 2048MB로 조절한 워커노드를 추가로 생성한다.
 
-- 이 때, DHCP를 켜둔채 kube-control을 생성했을 때와 동일하게 가상머신을 생성하면, kube-node1의 ip주소가 kube-control과 동일하게 10.0.2.15가 생성되게 된다.(쿠버네티스 클러스터 생성하면서 에러가 발생해 처음부터 다시 가상머신을 만들면서 알게 되었다.) -> NAT ip주소를 수동으로 변경해야한다.
-- kube-node1의 NAT IP 주소도 수동으로 변경한다.
-- **이렇게 수동으로 바꾸면, ping이 가지 않는다. 그리고 Vagrant로 만들었을 때도 모두 동일한 10.0.2.15였으므로 그냥 변경하지 않고 그냥 둔다.**
 
-![image](https://github.com/user-attachments/assets/98387b20-39b5-4329-89c3-6cb0d34e7c0a)
-- kube-node1을 복제하여 kube-node2, kube-node3을 생성한 모습
 
-![image](https://github.com/user-attachments/assets/c74a83a4-a5a8-45c4-a3ca-8cae419ea9cd)
-- 호스트 이름 변경
-    - `sudo hostnamectl set-hostname kube-node2`
-    - `sudo hostnamectl set-hostname kube-node3`
-
-![image](https://github.com/user-attachments/assets/1e3723e8-a2a5-4871-831f-f5b6478a9273)
-![image](https://github.com/user-attachments/assets/75fa5ed2-c605-42d6-96ad-b2887a2374bc)
-![image](https://github.com/user-attachments/assets/b9894ac2-41ac-4f23-8e7b-5946721a0a7e)
-- ip 주소 변경
-    - sudo vi /etc/netplan/00-installer-config.yaml
-
-![image](https://github.com/user-attachments/assets/7c978833-1295-4771-840d-d4bebd61b023)
-![image](https://github.com/user-attachments/assets/0f09cb5b-72fc-4373-8dc3-b141bb37a1d3)
-![image](https://github.com/user-attachments/assets/498db48e-b516-4e61-bad4-eae981578dd3)
-![image](https://github.com/user-attachments/assets/f8cc6a30-49e5-4a08-b1c3-de48295fab31)
-
-### Vagrant 사용
+### Vagrant 사용   -> 네트워크가 NAT로 설정되어 있기 때문에 Kubespary가 아닌 Kubeadm을 이용해 설치할 경우 제대로 만들어지지 않음
 1. Vagrant Install
 ```
 # GPG 키 다운로드 및 저장
