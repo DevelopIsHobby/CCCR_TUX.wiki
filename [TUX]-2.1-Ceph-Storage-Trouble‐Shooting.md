@@ -18,3 +18,5 @@
 
 ![image](https://github.com/user-attachments/assets/3b006726-0878-4b68-84aa-5c4526bcf84f)
 - VMware에서 브릿지 네트워크를 이용해 만드니 rock-ceph-operator가 잘 만들어졌다. 역시 가상머신 네트워크 설정이 잘못되었던 듯
+- VMware workstation pro를 사용하면서 노트북이 너무 버벅거려 다시 Oracle VM으로 변경
+- 기존에 NAT 네트워크를 이용해서 노드끼리 통신이 안됬던 것 같아 NAT Network로 변경해서 진행해봄
