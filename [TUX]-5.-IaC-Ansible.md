@@ -1,4 +1,4 @@
-# 마스터 노드
+컨트롤 노드에서 진행
 
 ## ansible 설치
 
@@ -256,4 +256,50 @@ k8s.yaml
     - name: Reload bash
       shell: /bin/bash -c "source ~/.bashrc"
 ```
+(아직 사용 x)
+master.yaml
+```
+---
+- name: Set up Kubernetes master node
+  hosts: control
+  become: yes
+  vars:
+    master_ip: "{{ ansible_host }}"
+    pod_network_cidr: "10.244.0.0/16"
+    calico_manifest_url: "https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml"
 
+  tasks:
+    - name: Initialize Kubernetes master
+      command: >
+        kubeadm init
+        --apiserver-advertise-address={{ master_ip }}
+        --pod-network-cidr={{ pod_network_cidr }}
+
+    - name: Ensure directory exists
+      file:
+        path: "{{ ansible_env.HOME }}/.kube"
+        state: directory
+        mode: '0755'
+
+    - name: Copy admin.conf file
+      copy:
+        src: /etc/kubernetes/admin.conf
+        dest: "{{ ansible_env.HOME }}/.kube/config"
+        mode: '0644'
+        owner: "{{ ansible_user_id }}"
+        group: "{{ ansible_user_gid }}"
+      become: yes
+
+    - name: Ensure the kubeconfig file has the correct owner
+      file:
+        path: "{{ ansible_env.HOME }}/.kube/config"
+        owner: "{{ ansible_user_id }}"
+        group: "{{ ansible_user_gid }}"
+        state: file
+        mode: '0644'
+
+    - name: Apply Calico CNI
+      shell: curl -sSL https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml | kubectl apply -f -
+      become: no
+
+```
