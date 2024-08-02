@@ -18,6 +18,9 @@ Rook은 분산 스토리지 시스템을 self-managing, self-scaling, self-heali
 
 **주의! 설정하기에 앞서 Ceph에 사용할 디스크를 미리 각 노드에 추가해주어야 한다**
 
+![image](https://github.com/user-attachments/assets/9fd20040-419d-4046-b716-8fe9cc38f167)
+- sdb처럼 파일 시스템도 없는 빈 하드디스크가 있어야 한다.
+
 다음의 설정은 마스터 노드에서만 실행한다
 
 ```
