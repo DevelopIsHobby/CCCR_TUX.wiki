@@ -20,12 +20,9 @@ vi ansible.cfg
 inventory = ./inventory
 # 로그인할 user
 remote_user = devops
-# 비밀번호
 ask_pass = false               
 [privilege_escalation]         
-# 루트권한 얻는지
 become = true                
-# 루트가 되는 방법
 become_method = sudo    
 become_user = root          
 become_ask_pass = false
