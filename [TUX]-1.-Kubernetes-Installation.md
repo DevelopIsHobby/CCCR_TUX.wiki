@@ -284,6 +284,114 @@ sudo firewall-cmd --reload
 ![image](https://github.com/user-attachments/assets/2c2016c6-dedd-444d-b043-2a7752be9480)
 - 모든 파드가 활성화된 모습
 
+## Yona guide에 따른 쿠버네티스 설치
+- 도커 설치
+```
+# docker 설치
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
+
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# Cgroup를 systemd로 설정
+cat << EOF | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
+EOF
+
+sudo systemctl restart docker
+sudo systemctl enable docker
+
+# 일반유저 Docker 사용
+sudo usermod -aG docker $USER
+sudo su - $USER
+groups $USER
+
+sudo apt-get install -y bash-completion
+sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
+```
+- K8s설치
+```
+# K8s 설치
+# swap 해제
+sudo swapoff -a
+sudo sed -i '/\/swap.img/d' /etc/fstab 
+
+
+# 네트워크 설정
+cat << EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay 
+br_netfilter
+EOF
+
+modprobe overlay
+modprobe br_netfilter
+
+cat << EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+
+sudo sysctl --system
+
+# Containerd config 수정
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed  -i 's/ SystemdCgroup = false/ SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd
+
+# K8s 설치
+sudo apt-get update
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+echo 'source <(kubectl completion bash)' >>~/.bashrc
+kubectl completion bash >/etc/bash_completion.d/kubectl
+```
+- K8s클러스터 구성
+- Control 노드 세팅
+```
+MASTER_IP=`hostname -I | awk '{print $1}'`
+echo $MASTER_IP
+sudo kubeadm init --apiserver-advertise-address="${MASTER_IP}" --pod-network-cidr "10.244.0.0/16"
+
+# 사용자 인증 설정
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+# CNI 구성
+
+curl -sSL https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml | kubectl apply -f -
+```
+- Woker 노드 세팅
+```
+sudo kubeadm join <Control Node IP>:6443 --token <Token> \
+  --discovery-token-ca-cert-hash <Hash>
+ex)sudo kubeadm join 192.168.1.192:6443 --token wpqn43.mn2mnm56mgzijgrb \
+  --discovery-token-ca-cert-hash sha256:a12554e8f2be45d7329b252dfa9035c54afe98ca09e2df631ae7e452c889a243
+```
 
 ## Worker Node 등록
 ### 마스터 노드에서 kubeadm init을 통해 생성한 join 명령어를 이용하여 워커 노드 등록
