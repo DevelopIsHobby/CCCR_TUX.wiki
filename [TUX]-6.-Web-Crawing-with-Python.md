@@ -71,7 +71,7 @@ def main():
         save_to_csv(news_data, filename)
         print(f"Data fetched and saved to {filename}")
         print_data(news_data)  # 데이터를 콘솔에 출력
-        time.sleep(30)  # 30초 대기
+        time.sleep(10)  # 10초 대기
 
 if __name__ == "__main__":
     main()
