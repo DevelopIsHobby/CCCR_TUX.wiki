@@ -290,6 +290,7 @@ master.yaml
         flat: yes
 
     - name: Ensure the kubeconfig file has the correct owner
+      become: yes
       file:
         path: "{{ homedir }}/.kube/config"
         owner: "{{ userid }}"
