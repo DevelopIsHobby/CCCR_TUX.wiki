@@ -166,4 +166,4 @@ print(result.stdout)
 ![image](https://github.com/user-attachments/assets/7bd47d7b-a511-4e80-be7f-a5516c5c87c2)
 - VARCHAR 타입인 data('test')를 추가하자 에러가 발생하며 전송이 안된 모습
 
-- 파이썬 웹 크롤러의 데이터를 Machbase에 실시간으로 저장하고자 했으나, 숫자를 제외한 데이터 타입의 저장이 이루어지지 않기 때문에 DB를 MySQL로 변경하여 진행해봄
+- 파이썬 웹 크롤러의 데이터를 Machbase에 실시간으로 저장하고자 했으나, 숫자를 제외한 데이터 타입의 저장이 이루어지지 않기 때문에 크롤러를 사용하지 않거나, DB종류를 변경해야할 것 같음
