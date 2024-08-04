@@ -167,3 +167,89 @@ print(result.stdout)
 - VARCHAR 타입인 data('test')를 추가하자 에러가 발생하며 전송이 안된 모습
 
 - 파이썬 웹 크롤러의 데이터를 Machbase에 실시간으로 저장하고자 했으나, 숫자를 제외한 데이터 타입의 저장이 이루어지지 않기 때문에 크롤러를 사용하지 않거나, DB종류를 변경해야할 것 같음
+
+## 크롤링 데이터 DB저장
+```
+import time
+import requests
+from bs4 import BeautifulSoup
+from datetime import datetime
+import pytz
+import subprocess
+
+hostname = '192.168.56.41'
+port = 5654
+username = 'sys'
+password = 'manager'
+key_file = '/home/user/.ssh/id_rsa.pub'
+
+def get_weather_data():
+    # 현재시간
+    seoul_tz = pytz.timezone('Asia/Seoul')
+    now_utc = datetime.now(pytz.utc)
+    now_seoul = now_utc.astimezone(seoul_tz)
+    time_record = now_seoul.strftime("%Y-%m-%d %H:%M:%S")
+
+    # 네이버 날씨 페이지 요청
+    html = requests.get('https://search.naver.com/search.naver?query=날씨')
+
+    # BeautifulSoup 객체 생성
+    soup = BeautifulSoup(html.text, 'html.parser')
+
+    # 위치 정보
+    address = soup.find('div', {'class': 'title_area _area_panel'}).find('h2', {'class': 'title'}).get_text(strip=True)
+
+    # 현재 온도
+    weather_temp = soup.find('div', {'class': 'temperature_text'}).get_text(strip=True).strip()[5:]
+
+    weather_data = soup.find('dl', {'class': 'summary_list'}).find_all('div', {'class': 'sort'})
+    # 체감 온도
+    feeling_temp = weather_data[0].get_text(strip=True).strip()[2:]
+
+    # 습도
+    weather_wet = weather_data[1].get_text(strip=True).strip()[2:]
+
+    # 날씨 상태
+    weather_status = soup.find('span', {'class': 'weather before_slash'}).get_text(strip=True)
+
+    # 공기 상태
+    weather_air = soup.find('ul', {'class': 'today_chart_list'})
+    infos = weather_air.find_all('li', {'class': 'item_today'})
+
+    # 미세먼지
+    mini_dust = infos[0].get_text(strip=True).strip()[4:]
+
+    # 초미세먼지
+    super_mini_dust = infos[1].get_text(strip=True).strip()[5:]
+
+    # 자외선
+    uv = infos[2].get_text(strip=True).strip()[3:]
+
+    # 강수량
+    weather_rain = soup.find('li', {'class': 'data'}).find('em', {'class': 'value'}).get_text(strip=True)
+
+    return (time_record, address, weather_temp, feeling_temp, weather_wet, weather_status, mini_dust, super_mini_dust, uv, weather_rain)
+
+def insert_weather_data(data):
+    (time_record, address, weather_temp, feeling_temp, weather_wet, weather_status, mini_dust, super_mini_dust, uv, weather_rain) = data
+    args = f'curl -o - http://{hostname}:{port}/db/query --data-urlencode "q=insert into weather_data values(\'{time_record}\' , \'{address}\', \'{weather_temp}\', \'{feeling_temp}\', \'{weather_wet}\', \'{weather_status}\', \'{mini_dust}\', \'{super_mini_dust}\', \'{uv}\', \'{weather_rain}\')"'
+
+    print(args)
+    result = subprocess.run(args, shell=True, capture_output=True, text=True, encoding='utf8')
+    print("Command Output:")
+    print(result.stdout)
+
+while True:
+    weather_data = get_weather_data()
+    insert_weather_data(weather_data)
+    time.sleep(10)
+
+```
+```
+walk --tz local 'select * from weather_data order by time desc';
+```
+
+![image](https://github.com/user-attachments/assets/c461814e-3bee-4643-bac7-78524c9a7ef0)
+
+![image](https://github.com/user-attachments/assets/a26f41ae-a4f2-4403-baf8-e6212e369aaa)
+- sshpass 명령를 curl로 변경하여 데이터를 저장할 수 있었음
