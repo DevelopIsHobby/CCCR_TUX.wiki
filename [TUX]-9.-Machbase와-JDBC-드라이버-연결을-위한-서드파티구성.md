@@ -26,7 +26,9 @@ cd machbase-sdk
 sudo tar -zxf machbase-SDK-8.0.25.official-LINUX-X86-64-release.tgz 
 ```
 
+
 ---
+
 
 # 자바 다운받은후 환경변수 설정하기
 
@@ -59,9 +61,11 @@ source /etc/profile
 echo $JAVA_HOME
 ``` 
 
+
 ---
 
-# JDBC 라이브러리 확인후 Makefile
+
+# JDBC 라이브러리 확인후 Makefile 생성
 
 위와같이 설정하면 이제 $MACHBASE_HOME/lib 폴더 하위에 machbase.jar가 존재하는지 확인해야한다.
 아래와 같이 명령어를 구동한후 권한까지 똑같이 들어있는지 확인할것.
@@ -73,6 +77,61 @@ cd $MACHBASE_HOME/lib
 ls -l machbase.jar
 -rw-rw-r-- 1 mach mach 78599 Jun 18 10:00 machbase.jar
 ```
+
+문서에 따르면 $(MACHBASE_HOME)/lib/machbase.jar는 클래스 경로에 지정되어야 한다고 되어있다. 
+따라서 CLASS_PATH 를 지정한 Makefile을 생성한다.
+해당 makefile은 리눅스의 makefile 시스템이며, 실행이 되지않는다면 tab 으로 간격이 엄격하게 지켜졌는지 확인한다.
+스페이스2번, 스페이스4번으로는 인식이 되지않으며, tab 으로만 4칸을 지정해 설정해야 파일을 읽는다.
+
+make을 실행시, classpath와 자바의 경로를 읽어 자동으로 파일을 컴파일러해 빌드하고(컴파일러 에러시 터미널에 출력)
+make run 을 실행하면 컴파일된 c파일을 읽어 자바를 실행해준다.
+
+이때 테스트할 파일의 클래스명을 TestConnect.java 로 생성하여 테스트했고, 추후에는 이 부분을 변경하고 자동화시키면 된다.
+
+
+```
+CLASSPATH=".:$(MACHBASE_HOME)/lib/machbase.jar"
+ 
+SAMPLE_SRC = TestConnect.java
+ 
+all: build
+ 
+build:
+    -@rm -rf *.class
+    javac -classpath $(CLASSPATH) -d . $(SAMPLE_SRC)
+ 
+create_table:
+    machsql -s localhost -u sys -p manager -f createTable.sql
+ 
+select_table:
+    machsql -s localhost -u sys -p manager -f selectTable.sql
+ 
+run:
+    java -classpath $(CLASSPATH) TestConnect
+
+clean:
+    rm -rf *.class
+
+```
+
+
+TestConnect.java는 간단하게 jdbc를 연결하고, 실행되는것에 중점을 두었다.
+간단하게 rs 객체를 사용하여 select문까지 실행되도록 한 코드이다.
+
+```
+
+```
+
+
+
+---
+참고용
+
+javac -classpath ".:/home/machbase/machbase_home/lib/machbase.jar" -d . TestConnect.java
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/user/machbase-sdk/lib
+echo $LD_LIBRARY_PATH
+com.machbase.jdbc.*;
+
 
 
 
