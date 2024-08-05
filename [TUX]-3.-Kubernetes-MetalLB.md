@@ -22,6 +22,7 @@ data:
 - MetalLB의 로드 밸런싱 정책 설정은 관련 설정 정보를 담은 configmap을 배포하여 설정할 수 있다.
 - Layer2, BGP 모드가 있으며, Layer2가 더 간단하기 때문에 Layer2로 진행
     - Layer2 : 사용할 IP 주소 대역만 설정하면 사용 가능
+- address-pools에 들어갈 주소는 예상되는 서비스만큼 확보하고 서브넷은 동일하게 구성
 
 2. Manifest를 이용해 MetalLB 설치
 ```
