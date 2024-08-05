@@ -94,10 +94,13 @@ ansible-playbook docker.yaml
       apt_key:
         url: https://download.docker.com/linux/ubuntu/gpg
         state: present
+    - name: Set docker architecture variable
+      set_fact:
+        docker_arch: "{{ 'arm64' if ansible_facts['architecture'] == 'arm64' else 'amd64' }}"
 
     - name: Add Docker APT repository
       apt_repository:
-        repo: deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable
+        repo: deb [arch={{ docker_arch }}] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable
         state: present
 
     - name: Install Docker
@@ -353,25 +356,29 @@ ceph.yaml
   hosts: control
   become: yes
   tasks:
+    - name: git clone rook
+      command: git clone --single-branch --branch v1.14.8 https://github.com/rook/rook.git
+      args:
+        chdir: "{{ playbook_dir }}"
     - name: Create CRDs, common, and operator
       command: kubectl apply -f crds.yaml -f common.yaml -f operator.yaml
       args:
-        chdir: ansible/rook/deploy/examples
+        chdir: "{{ playbook_dir }}/rook/deploy/examples"
 
     - name: Create Rook cluster
       command: kubectl apply -f cluster.yaml
       args:
-        chdir: ansible/rook/deploy/examples
+        chdir: "{{ playbook_dir }}/rook/deploy/examples"
 
     - name: Apply Rook CSI RBD StorageClass
       command: kubectl apply -f storageclass.yaml
       args:
-        chdir: ansible/rook/deploy/examples/csi/rbd
+        chdir: "{{ playbook_dir }}/rook/deploy/examples/csi/rbd"
 
-    - name: Apply dashboard-nodeport.yaml
-      command: kubectl apply -f dashboard-nodeport.yaml
+    - name: Apply dashboard-loadbalancer.yaml
+      command: kubectl apply -f dashboard-loadbalancer.yaml
       args:
-        chdir: ansible/rook/deploy/examples
+        chdir: "{{ playbook_dir }}/rook/deploy/examples"
 
 ```
 
@@ -386,6 +393,6 @@ machbase.yaml
     - name: apply machbase.yaml
       command: kubectl apply -f machbase-neo.yaml
       args:
-        chdir: ansible/machbase
+        chdir: "{{ playbook_dir }}/machbase"
 
 ```
