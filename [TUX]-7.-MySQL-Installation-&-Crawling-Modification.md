@@ -1,4 +1,6 @@
-## 센서 데이터를 사용하지 않고, 스프링부트와 연동이 힘든 관계로 DB를 Machbase에서 Mysql로 변경한다.
+Machbase에서 MySQL로 변경 이유 : 1)센서 데이터를 사용하지 않고, 2)스프링부트와 연동이 힘듬
+
+## MySQL 설치
 ```
 vim mysql-deployment.yaml
 ```
@@ -75,3 +77,20 @@ spec:
     app: mysql
 
 ```
+
+**PVC를 Deployment보다 먼저 생성해야한다.**
+
+```
+kubectl get svc 
+```
+![image](https://github.com/user-attachments/assets/98f17ac1-2713-47cd-99bb-8d0eff18cab0)
+```
+mysql -u weather -p -h 192.168.56.41
+```
+![image](https://github.com/user-attachments/assets/164bb0b8-ba3c-4430-bf3b-8bd04b386b08)
+
+```
+show databases;
+```
+![image](https://github.com/user-attachments/assets/7027c459-99ec-43dc-897f-5c81d5b99354)
+
