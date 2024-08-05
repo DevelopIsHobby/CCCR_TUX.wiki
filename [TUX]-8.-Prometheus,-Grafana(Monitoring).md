@@ -19,24 +19,33 @@
 
 
 ```
+# Helm 설치
 curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash
-kubectl create ns monitor # 사용할 namespace 생성
+
+# 사용할 namespace 생성
+kubectl create ns monitor
+
+# 저장소 추가 후 업데이트
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+
 helm repo update
 
-prometheus-grafana.yaml
+# prometheus-grafana.yaml 파일 작성
 
 grafana:
   service:
     type: NodePort # 기본은 ClusterIP로 생성되지만 NodePort, LoadBalancer, Ingress를 사용하는게 좋다
+
+# 프로메테우스-그라파나 설치
+
 helm install prom prometheus-community/kube-prometheus-stack -f prometheus-grafana.yaml -n monitor
 ```
 
-kubectl get all -n monitor로 확인
+kubectl get all -n monitor
 
 ![image](https://github.com/user-attachments/assets/74e43482-96dc-4f37-b735-518f025da765)
 
-svc/prom-grafana에 접속한다
+svc/prom-grafana에 접속해야 한다
 
 설정한 서비스에 따라(노드포트, 로드밸런서, 인그레스) 적절히 선택하여 접속한다
 
@@ -44,8 +53,9 @@ svc/prom-grafana에 접속한다
 
 ![image](https://github.com/user-attachments/assets/c61d6c8a-05d0-43a4-b35c-b6ae3cb5a6fd)
 
-id: admin
-password: prom-operator (원래는 암호화되어 제공되지만 helm으로 설치한 경우 이렇게)
+- id: admin
+- password: prom-operator 
+(원래는 암호화되어 제공되지만 helm으로 설치한 경우 고정)
 
 유용한 대시보드 새로 추가하기
 
