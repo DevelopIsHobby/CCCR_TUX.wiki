@@ -46,7 +46,11 @@ apt list openjdk-*
 
 이후 환경변수 설정을 진행한다.
 ```
-java --version  ##설치확인
+## 자바 설치확인
+java --version
+## 자바경로 확인하고 싶을때
+find /usr/lib/jvm/ -name java
+
 sudo vi /etc/profile
 
 ##vi 파일 연후 수정. JAVA_HOME 만 일단 설정해줘도 ok
@@ -75,6 +79,7 @@ echo $JAVA_HOME
 ```
 cd $MACHBASE_HOME/lib
 ls -l machbase.jar
+chmod g+rw machbase.jar
 -rw-rw-r-- 1 mach mach 78599 Jun 18 10:00 machbase.jar
 ```
 
