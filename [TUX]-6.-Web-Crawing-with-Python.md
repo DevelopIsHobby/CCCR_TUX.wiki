@@ -253,3 +253,6 @@ walk --tz local 'select * from weather_data order by time desc';
 
 ![image](https://github.com/user-attachments/assets/a26f41ae-a4f2-4403-baf8-e6212e369aaa)
 - sshpass 명령를 curl로 변경하여 데이터를 저장할 수 있었음
+
+
+## Machbase와 Spring Boot를 연동하는 방법을 찾기가 어려워서, MySQL로 데이터베이스를 변경하여 진행하기로 함
