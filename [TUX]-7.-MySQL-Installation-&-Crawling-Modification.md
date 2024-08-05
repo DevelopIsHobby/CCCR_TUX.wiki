@@ -3,6 +3,21 @@
 vim mysql-deployment.yaml
 ```
 ```
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rook-ceph-block
+  labels:
+    app: mysql
+spec:
+  storageClassName: rook-ceph-block
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -45,22 +60,6 @@ spec:
       - name: rook-ceph-block
         persistentVolumeClaim:
           claimName: rook-ceph-block
-
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: rook-ceph-block
-  labels:
-    app: mysql
-spec:
-  storageClassName: rook-ceph-block
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 10Gi
-
 ---
 apiVersion: v1
 kind: Service
