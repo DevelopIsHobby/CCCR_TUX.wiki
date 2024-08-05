@@ -354,7 +354,7 @@ ceph.yaml
 ---
 - name: Deploy Rook on Kubernetes
   hosts: control
-  become: yes
+  become: no
   tasks:
     - name: git clone rook
       command: git clone --single-branch --branch v1.14.8 https://github.com/rook/rook.git
@@ -388,7 +388,7 @@ machbase.yaml
 ---
 - name: install DB
   hosts: control
-  become: yes
+  become: no
   tasks:
     - name: apply machbase.yaml
       command: kubectl apply -f machbase-neo.yaml
