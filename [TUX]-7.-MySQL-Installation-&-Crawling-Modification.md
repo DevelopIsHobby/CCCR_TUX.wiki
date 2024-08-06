@@ -95,6 +95,15 @@ show databases;
 ![image](https://github.com/user-attachments/assets/7027c459-99ec-43dc-897f-5c81d5b99354)
 
 ## 크롤링 데이터 저장
+- DB에 먼저 데이터베이스, 계정 생성을 진행하고 계정에 권한을 부여해야한다.
+```
+mysql -u root -p
+create database weather;
+create user weather@localhost identified by '1234';
+grant all privileges on weather.* to weather@localhost identified by '1234';
+```
+![image](https://github.com/user-attachments/assets/3e43726b-082d-4f14-9edc-30985d33cdcf)
+
 ```
 sudo apt update
 sudo apt install python3 python3-pip
