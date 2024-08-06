@@ -31,7 +31,7 @@ sudo apt install ansible
 
 git clone https://github.com/ax0413/ansible
 
-ansible-playbook 명령어로 실행해주면 된다
+ansible-playbook cluster.yaml 명령어로 실행해주면 된다
 
 아래의 내용은 구성파일
 
