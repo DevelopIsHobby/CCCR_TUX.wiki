@@ -114,3 +114,12 @@ default
 
 작성이 완료되면 위에 있는 create 클릭
 
+
+![image](https://github.com/user-attachments/assets/07b345fa-c5d1-4eb2-b3b3-09afd3c1b43d)
+
+
+![image](https://github.com/user-attachments/assets/3a270e81-a155-492d-b0e6-9170279ab4a0)
+
+연동이 완료되었다
+
+이제 git 저장소에 변동이 발생하면 이를 감지하여 자동으로 배포를 한다
