@@ -124,6 +124,9 @@ default
 
 이제 git 저장소에 변동이 발생하면 이를 감지하여 자동으로 배포를 한다
 
+
+## Argo CD 작동 테스트(git 저장소 변경)
+
 git 저장소에 있는 service.yaml 파일을 수정하여
 
 서비스 타입을 NodePort에서 LoadBalancer로 변경한다
