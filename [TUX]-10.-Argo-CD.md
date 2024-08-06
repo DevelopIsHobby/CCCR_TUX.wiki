@@ -1,3 +1,5 @@
+## Argo CD 설명
+
 Argo CD는 Kubernetes 클러스터의 배포 및 애플리케이션 관리를 위한 오픈 소스 툴입니다. Argo CD는 "GitOps" 원칙을 기반으로 하여, 애플리케이션의 상태를 Git 저장소에 정의하고 이 저장소를 통해 배포 및 관리를 수행합니다.
 
 주요 특징은 다음과 같습니다:
@@ -75,4 +77,40 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.pas
 (자체 서명 인증서로 인한 경고는 무시하여 진행)
 
 
+## Argo CD와 git repo 연동
+
+```
+# 테스트 파일을 git 저장소에서 가져온다
+
+git clone https://github.com/ax0413/argo-test
+
+# 쿠버네티스에서 실행
+
+kubectl apply -f argo-test/deployment.yaml -f argo-test/service.yaml
+
+```
+
+작업이 완료되었으면 Argo 서비스에 웹 브라우저로 접속한다
+
+applications - +new app
+
+![image](https://github.com/user-attachments/assets/dc243a57-dad0-48fb-b102-fc2a8daf4c64)
+
+![image](https://github.com/user-attachments/assets/d29e96b0-c23e-496f-adc5-c80f5c93096e)
+
+동기화시킬 git 저장소 주소를 입력한다 (git clone한 저장소 주소)
+
+**path에 . 을 입력한다**
+
+![image](https://github.com/user-attachments/assets/f56055c3-b76a-420a-9ccf-d88a7fce5859)
+
+클러스터 url
+
+https://kubernetes.default.svc
+
+네임스페이스(관리할 파드가 있는 곳)
+
+default
+
+작성이 완료되면 위에 있는 create 클릭
 
