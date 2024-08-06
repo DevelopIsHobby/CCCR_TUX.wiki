@@ -144,3 +144,7 @@ service.yaml 파일의 변경사항이 배포되었음을 확인할 수 있다
 ![image](https://github.com/user-attachments/assets/33ef26d6-66b8-43c1-a805-0fe585c33f25)
 
 NodePort -> LoadBalancer 변경 기록을 확인할 수 있다
+
+![image](https://github.com/user-attachments/assets/16e7f5d9-a597-421d-9bef-7bf65e9358ae)
+
+쿠버네티스에서도 변경 된 것을 확인
