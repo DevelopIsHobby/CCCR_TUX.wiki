@@ -148,3 +148,14 @@ NodePort -> LoadBalancer 변경 기록을 확인할 수 있다
 ![image](https://github.com/user-attachments/assets/16e7f5d9-a597-421d-9bef-7bf65e9358ae)
 
 쿠버네티스에서도 변경 된 것을 확인
+
+
+## 애플리케이션 삭제
+
+delete 버튼을 누르면 삭제할 수 있다
+
+foreground 또는 background를 선택하면 쿠버네티스에서도 함께 삭제가 된다
+
+non-cascading을 누르면 argo에서만 삭제가 된다
+
+![image](https://github.com/user-attachments/assets/018609d2-0fcf-4216-b2e7-b90501858c99)
