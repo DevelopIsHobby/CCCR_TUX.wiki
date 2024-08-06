@@ -123,3 +123,21 @@ default
 연동이 완료되었다
 
 이제 git 저장소에 변동이 발생하면 이를 감지하여 자동으로 배포를 한다
+
+git 저장소에 있는 service.yaml 파일을 수정하여
+
+서비스 타입을 NodePort에서 LoadBalancer로 변경한다
+
+단순한 서비스 타입의 변경이므로 구조의 변화는 보이지 않는다
+
+HISTORY AND ROLLBACK 버튼을 클릭하면
+
+![image](https://github.com/user-attachments/assets/cf500657-609f-4fc5-9188-aa47160bcdea)
+
+service.yaml 파일의 변경사항이 배포되었음을 확인할 수 있다
+
+또는 서비스를 클릭하여 event를 확인하면
+
+![image](https://github.com/user-attachments/assets/33ef26d6-66b8-43c1-a805-0fe585c33f25)
+
+NodePort -> LoadBalancer 변경 기록을 확인할 수 있다
