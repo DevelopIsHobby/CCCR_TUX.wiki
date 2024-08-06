@@ -10,3 +10,69 @@ Argo CD는 Kubernetes 클러스터의 배포 및 애플리케이션 관리를 �
 
 - 다양한 배포 전략: Blue/Green 배포, Canary 배포 등 다양한 배포 전략을 지원하여 유연한 배포 및 롤백이 가능합니다.
 
+
+## minikube 설치 (테스트 목적, 선택적)
+
+Minikube는 로컬 환경에서 Kubernetes 클러스터를 쉽게 설정하고 실험할 수 있도록 도와주는 오픈 소스 툴입니다. 주로 개발자와 운영팀이 Kubernetes를 배워보고 실험할 때 유용하게 사용됩니다. Minikube를 사용하면 Kubernetes의 핵심 기능을 로컬 머신에서 간편하게 테스트할 수 있습니다.
+
+minikube를 사용하기 위해서는 Docker, Kubectl이 준비되어 있어야 한다
+
+**가상머신이 아니라 호스트에서 설치를 해야 한다**
+
+
+Ubuntu 에서 minikube 설치(amd64 기준)
+```
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+
+# minikube 설치 확인
+minikube version
+
+# minikube 실행(도커 활용)
+minikube start --driver=docker
+
+# 쿠버네티스 노드에 추가 되었는지 확인
+kubectl get nodes
+```
+![image](https://github.com/user-attachments/assets/1b5d14e3-22a3-456a-a8d7-f6bd470716bd)
+
+![image](https://github.com/user-attachments/assets/c392c4f6-4bd8-4d5b-9687-276f777b591a)
+
+
+## Argo CD 설치
+
+**minikube를 사용한다면 호스트에서, 아니면 가상머신에서 진행**
+
+공식문서: https://argo-cd.readthedocs.io/en/stable/getting_started/
+
+```
+# argocd 네임스페이스 생성
+kubectl create namespace argocd
+
+# Argo CD 설치
+kubectl create -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+# 서비스 타입 변경 (LoadBalancer도 가능)
+kubectl patch services argocd-server -n argocd -p '{"spec": {"type": "NodePort"}}'
+
+# 서비스 접근 방법 확인
+kubectl get services argocd-server -n argocd
+
+```
+![image](https://github.com/user-attachments/assets/ea1abcf0-3ee2-47c3-b1cc-bc5624e85d6c)
+
+NodePort 또는 Loadbalancer를 통해 웹 브라우저에서 접속한다
+
+로그인
+
+- id: admin
+
+- passwd: 다음의 명령어로 확인
+
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
+
+
+(자체 서명 인증서로 인한 경고는 무시하여 진행)
+
+
+
