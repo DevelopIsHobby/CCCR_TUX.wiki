@@ -247,9 +247,146 @@ resource "aws_security_group" "terraform-sg-elb" {
     ipv6_cidr_blocks = ["::/0"]
   }
 }
+
+# 인스턴스 생성
+provider "aws" {
+  region = "ap-northeast-2"
+}
+
+# 키 알고리즘 생성
+resource "tls_private_key" "mini-key-algorithm-bastion" {
+  algorithm = "RSA"
+  rsa_bits = 4096
+}
+
+# 공개키 생성
+resource "aws_key_pair" "mini-bastion-public-key" {
+  key_name = "eks-node-public-key"
+  public_key = tls_private_key.mini-key-algorithm-bastion.public_key_openssh
+}
+
+# 개인키 생성(bastion, tf 파일 있는 곳에 pem파일 생성)
+resource "local_file" "mini-bastion-private-key" {
+  filename = "eks-node.pem"
+  content = tls_private_key.mini-key-algorithm-bastion.private_key_pem
+}
+
+# 인스턴스 생성
+resource "aws_instance" "mini-bastion1" {
+  ami = "ami-0c2acfcb2ac4d02a0"
+  instance_type = "t2.medium"
+  key_name = aws_key_pair.mini-bastion-public-key.key_name
+  subnet_id = var.subnet-ec2-node1
+  vpc_security_group_ids = [ var.eks-sg-node ]
+  associate_public_ip_address = true
+
+  tags = {
+    Name = "eks-node1"
+  }
+  
+  user_data = <<EOF
+#!/bin/bash
+# Redirect output and errors to /var/log/user-data.log
+exec > /var/log/user-data.log 2>&1
+set -x
+
+# Update system and install httpd
+yum update -y
+yum install -y httpd
+
+# Start and enable httpd service
+systemctl start httpd
+systemctl enable httpd
+
+# Create index.html with desired content
+cat <<EOT > /var/www/html/index.html
+<html>
+<head>
+</head>
+<body>
+    Hello bastion1
+</body>
+</html>
+EOT
+EOF
+}
+
+resource "aws_instance" "mini-bastion2" {
+  ami = "ami-0c2acfcb2ac4d02a0"
+  instance_type = "t2.medium"
+  key_name = aws_key_pair.mini-bastion-public-key.key_name
+  subnet_id = var.subnet-ec2-node2
+  vpc_security_group_ids = [ var.eks-sg-node ]
+  associate_public_ip_address = true
+
+  tags = {
+    Name = "eks-node2"
+  }
+  user_data = <<EOF
+#!/bin/bash
+# Redirect output and errors to /var/log/user-data.log
+exec > /var/log/user-data.log 2>&1
+set -x
+
+# Update system and install httpd
+yum update -y
+yum install -y httpd
+
+# Start and enable httpd service
+systemctl start httpd
+systemctl enable httpd
+
+# Create index.html with desired content
+cat <<EOT > /var/www/html/index.html
+<html>
+<head>
+</head>
+<body>
+    Hello bastion2
+</body>
+</html>
+EOT
+EOF
+}
+
+resource "aws_instance" "mini-bastion2" {
+  ami = "ami-0c2acfcb2ac4d02a0"
+  instance_type = "t2.medium"
+  key_name = aws_key_pair.mini-bastion-public-key.key_name
+  subnet_id = var.subnet-ec2-node3
+  vpc_security_group_ids = [ var.eks-sg-node ]
+  associate_public_ip_address = true
+
+  tags = {
+    Name = "eks-node2"
+  }
+  user_data = <<EOF
+#!/bin/bash
+# Redirect output and errors to /var/log/user-data.log
+exec > /var/log/user-data.log 2>&1
+set -x
+
+# Update system and install httpd
+yum update -y
+yum install -y httpd
+
+# Start and enable httpd service
+systemctl start httpd
+systemctl enable httpd
+
+# Create index.html with desired content
+cat <<EOT > /var/www/html/index.html
+<html>
+<head>
+</head>
+<body>
+    Hello bastion2
+</body>
+</html>
+EOT
+EOF
+}
 ```
-
-
 
 ```
 terraform init
