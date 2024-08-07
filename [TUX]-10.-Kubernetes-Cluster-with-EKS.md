@@ -28,12 +28,15 @@ Access key ID,Secret access key
 AKIAYVAKEC6D2IEIDMFY,jz4XIO5aBNr1aCvr1MP/Yr5W/oLdvBpLgbFsQloz
 ```
 ```
-export AWS_ACCESS_KEY=AKIAYVAKEC6D2IEIDMFY
-export AWS_SECRET_ACCESS_KEY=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
+aws configure
 ```
+![image](https://github.com/user-attachments/assets/1737d3a0-cdfa-4035-9eb1-3f2564bff21c)
+
+
 ## 테라폼 구성
 1. VPC 생성
 ```
+sudo apt  install awscli
 vpc.tf
 ```
 ```
@@ -42,181 +45,128 @@ provider "aws" {
 }
 
 # VPC 생성
-resource "aws_vpc" "terraform-vpc" {
+resource "aws_vpc" "terraform_vpc" {
   cidr_block = "10.0.0.0/16"
   tags = {
-    Name = "mini-vpc"
+    Name = "eks-vpc"
   }
 }
 
 # 서브넷 생성
-resource "aws_subnet" "subnet-ec2-node1" {
-  vpc_id = aws_vpc.terraform-vpc.id
-
+resource "aws_subnet" "subnet_ec2_node1" {
+  vpc_id = aws_vpc.terraform_vpc.id
   availability_zone = "ap-northeast-2a"
-  cidr_block = "10.0.0.0/20"
-
+  cidr_block = "10.0.0.0/24"
   tags = {
     Name = "subnet-ec2-node1"
   }
 }
 
-resource "aws_subnet" "subnet-ec2-node2" {
-  vpc_id = aws_vpc.terraform-vpc.id
-
+resource "aws_subnet" "subnet_ec2_node2" {
+  vpc_id = aws_vpc.terraform_vpc.id
   availability_zone = "ap-northeast-2b"
-  cidr_block = "10.0.0.0/20"
-
+  cidr_block = "10.0.16.0/24"
   tags = {
     Name = "subnet-ec2-node2"
   }
 }
-resource "aws_subnet" "subnet-ec2-node3" {
-  vpc_id = aws_vpc.terraform-vpc.id
 
+resource "aws_subnet" "subnet_ec2_node3" {
+  vpc_id = aws_vpc.terraform_vpc.id
   availability_zone = "ap-northeast-2c"
-  cidr_block = "10.0.0.0/20"
-
+  cidr_block = "10.0.32.0/24"
   tags = {
     Name = "subnet-ec2-node3"
   }
 }
 
 # 인터넷 게이트웨이 생성
-resource "aws_internet_gateway" "terraform-igw" {
-  vpc_id = aws_vpc.terraform-vpc.id
- 
+resource "aws_internet_gateway" "terraform_igw" {
+  vpc_id = aws_vpc.terraform_vpc.id
   tags = {
     Name = "eks-igw"
   }
 }
 
 # 탄력적 IP 주소 생성
-# 기존의 탄력적 IP를 지우고 새롭게 생성
-resource "aws_eip" "terraform-eip01" {
+resource "aws_eip" "terraform_eip01" {
   domain = "vpc"
   lifecycle {
     create_before_destroy = true
   }
-
 }
 
-resource "aws_eip" "terraform-eip02" {
+resource "aws_eip" "terraform_eip02" {
   domain = "vpc"
   lifecycle {
-  create_before_destroy = true
+    create_before_destroy = true
   }
 }
 
-resource "aws_eip" "terraform-eip03" {
+resource "aws_eip" "terraform_eip03" {
   domain = "vpc"
   lifecycle {
-  create_before_destroy = true
+    create_before_destroy = true
   }
 }
 
-# NAT 게이트웨이 생성(퍼블릭 서브넷 용 - 탄력적 ip 부여)
-resource "aws_nat_gateway" "terraform-ngw01" {
-  allocation_id = aws_eip.terraform-eip01.id
-  
-  subnet_id = aws_subnet.subnet-ec2-node1.id
-
+# NAT 게이트웨이 생성
+resource "aws_nat_gateway" "terraform_ngw01" {
+  allocation_id = aws_eip.terraform_eip01.id
+  subnet_id = aws_subnet.subnet_ec2_node1.id
   tags = {
     Name = "eks-ngw01"
   }
 }
 
-resource "aws_nat_gateway" "terraform-ngw02" {
-  allocation_id = aws_eip.terraform-eip02.id
-  
-  subnet_id = aws_subnet.subnet-ec2-node2.id
-
+resource "aws_nat_gateway" "terraform_ngw02" {
+  allocation_id = aws_eip.terraform_eip02.id
+  subnet_id = aws_subnet.subnet_ec2_node2.id
   tags = {
     Name = "eks-ngw02"
   }
 }
 
-resource "aws_nat_gateway" "terraform-ngw03" {
-  allocation_id = aws_eip.terraform-eip02.id
-  
-  subnet_id = aws_subnet.subnet-ec2-node2.id
-
+resource "aws_nat_gateway" "terraform_ngw03" {
+  allocation_id = aws_eip.terraform_eip03.id
+  subnet_id = aws_subnet.subnet_ec2_node3.id
   tags = {
     Name = "eks-ngw03"
   }
 }
 
-# 퍼블릭 서브넷용  라우팅 테이블 생성(인터넷 게이트웨이와 연결)
-resource "aws_route_table" "terraform-rt-public" {
-  vpc_id = aws_vpc.terraform-vpc.id
-
+# 퍼블릭 서브넷용 라우팅 테이블 생성
+resource "aws_route_table" "terraform_rt_public" {
+  vpc_id = aws_vpc.terraform_vpc.id
   route {
     cidr_block = "0.0.0.0/0"
-    
-    gateway_id = aws_internet_gateway.terraform-igw.id
+    gateway_id = aws_internet_gateway.terraform_igw.id
   }
-  
   tags = {
     Name = "eks-rt-public"
   }
 }
 
-
-# 퍼블릭 서브넷을 라우팅 테이블에 등록(인터넷게이트웨이와 퍼블릭 서브넷 연결)
-resource "aws_route_table_association" "terraform-aws-route-table-association-public01" {
-  subnet_id = aws_subnet.subnet-ec2-node1.id
-  route_table_id = aws_route_table.terraform-rt-public.id
+# 퍼블릭 서브넷을 라우팅 테이블에 등록
+resource "aws_route_table_association" "terraform_aws_route_table_association_public01" {
+  subnet_id = aws_subnet.subnet_ec2_node1.id
+  route_table_id = aws_route_table.terraform_rt_public.id
 }
 
-resource "aws_route_table_association" "terraform-aws-route-table-association-public02" {
-  subnet_id = aws_subnet.subnet-ec2-node2.id
-  route_table_id = aws_route_table.terraform-rt-public.id
+resource "aws_route_table_association" "terraform_aws_route_table_association_public02" {
+  subnet_id = aws_subnet.subnet_ec2_node2.id
+  route_table_id = aws_route_table.terraform_rt_public.id
 }
 
-resource "aws_route_table_association" "terraform-aws-route-table-association-public03" {
-  subnet_id = aws_subnet.subnet-ec2-node3.id
-  route_table_id = aws_route_table.terraform-rt-public.id
+resource "aws_route_table_association" "terraform_aws_route_table_association_public03" {
+  subnet_id = aws_subnet.subnet_ec2_node3.id
+  route_table_id = aws_route_table.terraform_rt_public.id
 }
 
-# 보안 그룹 설정 - node 
-resource "aws_security_group" "terraform-sg-bastion" {
+# 보안 그룹 설정 - node
+resource "aws_security_group" "terraform_sg_bastion" {
   name = "eks-sg-node"
-  vpc_id = aws_vpc.terraform-vpc.id
-
-  ingress {
-    from_port = 22
-    to_port = 22                // from, to가 같으면 포트 개방을 의미
-    protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]  // blocks는 배열이기 때문에 [] 추가
-    ipv6_cidr_blocks = ["::/0"]
-  }
-  ingress {
-    from_port = 80
-    to_port = 80
-    protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
-  }
-  ingress {
-    from_port = 443
-    to_port = 443
-    protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
-  }
-  egress {
-    from_port = 0     // 모든 포트 개방
-    to_port = 0
-    protocol = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
-  }
-}
-
-# 보안 그룹 설정 - 로드 밸런서
-resource "aws_security_group" "terraform-sg-elb" {
-  name = "eks-elb"
-  vpc_id = aws_vpc.terraform-vpc.id
+  vpc_id = aws_vpc.terraform_vpc.id
 
   ingress {
     from_port = 22
@@ -248,42 +198,72 @@ resource "aws_security_group" "terraform-sg-elb" {
   }
 }
 
-# 인스턴스 생성
-provider "aws" {
-  region = "ap-northeast-2"
+# 보안 그룹 설정 - 로드 밸런서
+resource "aws_security_group" "terraform_sg_elb" {
+  name = "eks-elb"
+  vpc_id = aws_vpc.terraform_vpc.id
+
+  ingress {
+    from_port = 22
+    to_port = 22
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    ipv6_cidr_blocks = ["::/0"]
+  }
+  ingress {
+    from_port = 80
+    to_port = 80
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    ipv6_cidr_blocks = ["::/0"]
+  }
+  ingress {
+    from_port = 443
+    to_port = 443
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    ipv6_cidr_blocks = ["::/0"]
+  }
+  egress {
+    from_port = 0
+    to_port = 0
+    protocol = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+    ipv6_cidr_blocks = ["::/0"]
+  }
 }
 
 # 키 알고리즘 생성
-resource "tls_private_key" "mini-key-algorithm-bastion" {
+resource "tls_private_key" "mini_key_algorithm_bastion" {
   algorithm = "RSA"
   rsa_bits = 4096
 }
 
 # 공개키 생성
-resource "aws_key_pair" "mini-bastion-public-key" {
-  key_name = "eks-node-public-key"
-  public_key = tls_private_key.mini-key-algorithm-bastion.public_key_openssh
+resource "aws_key_pair" "mini_bastion_public_key" {
+  key_name   = "eks-node-public-key"
+  public_key = tls_private_key.mini_key_algorithm_bastion.public_key_openssh
 }
 
 # 개인키 생성(bastion, tf 파일 있는 곳에 pem파일 생성)
-resource "local_file" "mini-bastion-private-key" {
+resource "local_file" "mini_bastion_private_key" {
   filename = "eks-node.pem"
-  content = tls_private_key.mini-key-algorithm-bastion.private_key_pem
+  content  = tls_private_key.mini_key_algorithm_bastion.private_key_pem
 }
 
 # 인스턴스 생성
-resource "aws_instance" "mini-bastion1" {
-  ami = "ami-0c2acfcb2ac4d02a0"
-  instance_type = "t2.medium"
-  key_name = aws_key_pair.mini-bastion-public-key.key_name
-  subnet_id = var.subnet-ec2-node1
-  vpc_security_group_ids = [ var.eks-sg-node ]
+resource "aws_instance" "mini_bastion1" {
+  ami                         = "ami-0c2acfcb2ac4d02a0"
+  instance_type               = "t2.medium"
+  key_name                    = aws_key_pair.mini_bastion_public_key.key_name
+  subnet_id                   = aws_subnet.subnet_ec2_node1.id
+  vpc_security_group_ids      = [aws_security_group.terraform_sg_bastion.id]
   associate_public_ip_address = true
 
   tags = {
     Name = "eks-node1"
   }
-  
+
   user_data = <<EOF
 #!/bin/bash
 # Redirect output and errors to /var/log/user-data.log
@@ -311,17 +291,18 @@ EOT
 EOF
 }
 
-resource "aws_instance" "mini-bastion2" {
-  ami = "ami-0c2acfcb2ac4d02a0"
-  instance_type = "t2.medium"
-  key_name = aws_key_pair.mini-bastion-public-key.key_name
-  subnet_id = var.subnet-ec2-node2
-  vpc_security_group_ids = [ var.eks-sg-node ]
+resource "aws_instance" "mini_bastion2" {
+  ami                         = "ami-0c2acfcb2ac4d02a0"
+  instance_type               = "t2.medium"
+  key_name                    = aws_key_pair.mini_bastion_public_key.key_name
+  subnet_id                   = aws_subnet.subnet_ec2_node1.id
+  vpc_security_group_ids      = [aws_security_group.terraform_sg_bastion.id]
   associate_public_ip_address = true
 
   tags = {
     Name = "eks-node2"
   }
+
   user_data = <<EOF
 #!/bin/bash
 # Redirect output and errors to /var/log/user-data.log
@@ -349,17 +330,18 @@ EOT
 EOF
 }
 
-resource "aws_instance" "mini-bastion2" {
-  ami = "ami-0c2acfcb2ac4d02a0"
-  instance_type = "t2.medium"
-  key_name = aws_key_pair.mini-bastion-public-key.key_name
-  subnet_id = var.subnet-ec2-node3
-  vpc_security_group_ids = [ var.eks-sg-node ]
+resource "aws_instance" "mini_bastion3" {
+  ami                         = "ami-0c2acfcb2ac4d02a0"
+  instance_type               = "t2.medium"
+  key_name                    = aws_key_pair.mini_bastion_public_key.key_name
+  subnet_id                   = aws_subnet.subnet_ec2_node3.id
+  vpc_security_group_ids      = [aws_security_group.terraform_sg_bastion.id]
   associate_public_ip_address = true
 
   tags = {
-    Name = "eks-node2"
+    Name = "eks-node3"
   }
+
   user_data = <<EOF
 #!/bin/bash
 # Redirect output and errors to /var/log/user-data.log
@@ -380,12 +362,13 @@ cat <<EOT > /var/www/html/index.html
 <head>
 </head>
 <body>
-    Hello bastion2
+    Hello bastion3
 </body>
 </html>
 EOT
 EOF
 }
+
 ```
 
 ```
@@ -393,3 +376,6 @@ terraform init
 terraform plan
 terraform apply
 ```
+
+![image](https://github.com/user-attachments/assets/2e4b4fca-c1a6-4ad7-86bf-4fd64cda6d2f)
+- 가용영역 b는 현재 사용할 수 없는 상태
