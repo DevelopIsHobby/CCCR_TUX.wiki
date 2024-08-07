@@ -247,7 +247,7 @@ resource "aws_key_pair" "mini_bastion_public_key" {
 
 # 개인키 생성(bastion, tf 파일 있는 곳에 pem파일 생성)
 resource "local_file" "mini_bastion_private_key" {
-  filename = "eks-node.pem"
+  filename = "eks-node-public-key.pem"
   content  = tls_private_key.mini_key_algorithm_bastion.private_key_pem
 }
 
@@ -379,3 +379,16 @@ terraform apply
 
 ![image](https://github.com/user-attachments/assets/2e4b4fca-c1a6-4ad7-86bf-4fd64cda6d2f)
 - 가용영역 b는 현재 사용할 수 없는 상태
+
+![image](https://github.com/user-attachments/assets/b886fa52-dabd-4f06-adc0-ab9e0bcc9dde)
+- EC2에 접속할 수 있는 키가 현재 테라폼 디렉토리에 생성됨
+
+![image](https://github.com/user-attachments/assets/9c129499-6732-494a-9412-f83e33533dad)
+![image](https://github.com/user-attachments/assets/877965c9-d1a0-45d5-b493-16d950025475)
+
+```
+chmod 0400 eks-node-public-key.pem
+ssh -i "eks-node-public-key.pem" ec2-user@43.203.244.29
+```
+![image](https://github.com/user-attachments/assets/737afea8-c91d-45e1-aa9d-8df3a7759ec4)
+- 이제 각 EC2에 접속해서 쿠버네티스 클러스터 생성
