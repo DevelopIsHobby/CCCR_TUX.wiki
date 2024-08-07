@@ -204,7 +204,7 @@ resource "local_file" "mini_bastion_private_key" {
 
 # 인스턴스 생성
 resource "aws_instance" "mini_bastion1" {
-  ami                         = "ami-0c2acfcb2ac4d02a0"
+  ami                         = "ami-08b2c3a9f2695e351" 
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -243,7 +243,7 @@ EOF
 }
 
 resource "aws_instance" "mini_bastion2" {
-  ami                         = "ami-0c2acfcb2ac4d02a0"
+  ami                         = "ami-08b2c3a9f2695e351"
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -282,7 +282,7 @@ EOF
 }
 
 resource "aws_instance" "mini_bastion3" {
-  ami                         = "ami-0c2acfcb2ac4d02a0"
+  ami                         = "ami-08b2c3a9f2695e351"
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -426,3 +426,9 @@ ssh -i "eks-node-public-key.pem" ec2-user@43.201.97.85
 
 ![image](https://github.com/user-attachments/assets/3892ce8a-7f6f-41dc-a906-a21a42900bce)
 - 이제 각 노드에 쿠버네티스 클러스터 설치 진행
+
+- 스펙
+    - OS : Ubuntu 20.04 LTS
+    - CPU : 2
+    - Memory : 4GiB
+    - Storage : 30GiB + 30GiB
