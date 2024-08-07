@@ -204,7 +204,7 @@ resource "local_file" "mini_bastion_private_key" {
 
 # 인스턴스 생성
 resource "aws_instance" "mini_bastion1" {
-  ami                         = "ami-08b2c3a9f2695e351" 
+  ami                         = "ami-056a29f2eddc40520" 
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -243,7 +243,7 @@ EOF
 }
 
 resource "aws_instance" "mini_bastion2" {
-  ami                         = "ami-08b2c3a9f2695e351"
+  ami                         = "ami-056a29f2eddc40520"
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -282,7 +282,7 @@ EOF
 }
 
 resource "aws_instance" "mini_bastion3" {
-  ami                         = "ami-08b2c3a9f2695e351"
+  ami                         = "ami-056a29f2eddc40520"
   instance_type               = "t2.medium"
   key_name                    = aws_key_pair.mini_bastion_public_key.key_name
   subnet_id                   = aws_subnet.subnet_ec2_node1.id
@@ -428,7 +428,10 @@ ssh -i "eks-node-public-key.pem" ec2-user@43.201.97.85
 - 이제 각 노드에 쿠버네티스 클러스터 설치 진행
 
 - 스펙
-    - OS : Ubuntu 20.04 LTS
+    - OS : Ubuntu 22.04 LTS(20.04에서 변경)
     - CPU : 2
     - Memory : 4GiB
     - Storage : 30GiB + 30GiB
+
+![image](https://github.com/user-attachments/assets/1d3a26e9-af38-4cb6-bd17-d5952004c7ad)
+- AWS에서 Ubutu 20.04 LTS를 설치하면, SQL 서버도 함께 설치되는데 SQL 서버설치가 안된다고 나오므로 22.04로 변경한다.
