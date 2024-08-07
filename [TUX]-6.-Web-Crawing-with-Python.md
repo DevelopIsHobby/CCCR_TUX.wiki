@@ -257,3 +257,101 @@ walk --tz local 'select * from weather_data order by time desc';
 
 ## Machbase와 Spring Boot를 연동하는 방법을 찾기가 어려워서, MySQL로 데이터베이스를 변경하여 진행하기로 했으나, 방법을 찾아서 그대로 Machbase 사용
 
+### ARM 서버 weather.py
+```
+# MachbaseDB에 테이블을 생성해야함
+create table weather_data ( time varchar(50), address varchar(255), temp float, feeling float, humidity float, status varchar(50), dust varchar(50), mini_dust varchar(50), uv varchar(50), rain float);
+```
+```
+# 파이썬 설치
+sudo apt update
+sudo apt install python3 python3-pip
+
+# 웹 크롤링에 자주 사용되는 라이브러리 설치
+pip install requests beautifulsoup4 pandas
+
+# 웹 크롤링 스크립트 작성
+cat << EOF | tee weather.py
+
+import time
+import requests
+from bs4 import BeautifulSoup
+from datetime import datetime
+import pytz
+import subprocess
+
+hostname = '192.168.1.42'
+port = 5654
+username = 'sys'
+password = 'manager'
+key_file = '/home/user/.ssh/id_rsa.pub'
+
+def get_weather_data():
+    # 현재시간
+    seoul_tz = pytz.timezone('Asia/Seoul')
+    now_utc = datetime.now(pytz.utc)
+    now_seoul = now_utc.astimezone(seoul_tz)
+    time = now_seoul.strftime("%Y-%m-%d %H:%M:%S")
+
+    # 네이버 날씨 페이지 요청
+    html = requests.get('https://search.naver.com/search.naver?query=날씨')
+
+    # BeautifulSoup 객체 생성
+    soup = BeautifulSoup(html.text, 'html.parser')
+
+    # 위치 정보
+    address = soup.find('div', {'class': 'title_area _area_panel'}).find('h2', {'class': 'title'}).get_text(strip=True)
+
+    # 현재 온도
+    weather_temp_str = soup.find('div', {'class': 'temperature_text'}).get_text(strip=True).strip()[5:-1]
+    temp = float(weather_temp_str)
+    weather_data = soup.find('dl', {'class': 'summary_list'}).find_all('div', {'class': 'sort'})
+    # 체감 온도
+    feeling_temp_str = weather_data[0].get_text(strip=True).strip()[2:-1]
+    feeling = float(feeling_temp_str)
+    # 습도
+    humidity_str = weather_data[1].get_text(strip=True).strip()[2:-1]
+    humidity = float(humidity_str)
+
+    # 날씨 상태
+    status = soup.find('span', {'class': 'weather before_slash'}).get_text(strip=True)
+
+    # 공기 상태
+    weather_air = soup.find('ul', {'class': 'today_chart_list'})
+    infos = weather_air.find_all('li', {'class': 'item_today'})
+
+    # 미세먼지
+    dust = infos[0].get_text(strip=True).strip()[4:]
+
+    # 초미세먼지
+    mini_dust = infos[1].get_text(strip=True).strip()[5:]
+
+    # 자외선
+    uv = infos[2].get_text(strip=True).strip()[3:]
+
+    # 강수량
+    weather_rain = soup.find('li', {'class': 'data'}).find('em', {'class': 'value'}).get_text(strip=True).strip()[:-1]
+
+    if weather_rain == '':
+        rain = 0;
+    else:
+        rain = float(weather_rain)
+
+    return (time, address, temp, feeling, humidity, status, dust, mini_dust, uv, rain)
+
+def insert_weather_data(data):
+    (time, address, temp, feeling, humidity, status, dust, mini_dust, uv, rain) = data
+    args = f'curl -o - http://{hostname}:{port}/db/query --data-urlencode "q=insert into weather_data values(\'{time}\' , \'{address}\', {temp}, {feeling}, {humidity}, \'{status}\', \'{dust}\', \'{mini_dust}\', \'{uv}\', {rain})"'
+
+    print(args)
+    result = subprocess.run(args, shell=True, capture_output=True, text=True, encoding='utf8')
+    print("Command Output:")
+    print(result.stdout)
+
+while True:
+    weather_data = get_weather_data()
+    insert_weather_data(weather_data)
+    time.sleep(1)
+
+EOF
+```
