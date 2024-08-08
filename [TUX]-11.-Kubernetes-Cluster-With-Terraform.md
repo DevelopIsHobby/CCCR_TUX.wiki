@@ -223,11 +223,11 @@ resource "aws_instance" "mini_bastion1" {
 #!/bin/bash
 set -e
 
-# Update the package index and install necessary packages
+# 패키지 목록 업데이트 및 필요한 패키지 설치
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Set up Docker repository and install Docker
+# Docker 저장소 설정 및 설치
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -240,7 +240,7 @@ echo \
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
-# Configure Docker to use systemd as the cgroup driver
+# Docker를 systemd cgroup 드라이버로 설정
 cat << EOT | sudo tee /etc/docker/daemon.json
 {
   "exec-opts": ["native.cgroupdriver=systemd"],
@@ -255,18 +255,18 @@ EOT
 sudo systemctl restart docker
 sudo systemctl enable docker
 
-# Allow non-root user to run Docker commands
+# 일반 사용자가 Docker 명령을 사용할 수 있도록 설정
 sudo usermod -aG docker ubuntu
 
-# Install bash completion for Docker
+# Docker bash 완성 설치
 sudo apt-get install -y bash-completion
 sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
 
-# Disable swap
+# Swap 비활성화
 sudo swapoff -a
 sudo sed -i '/\/swap.img/d' /etc/fstab
 
-# Configure networking for Kubernetes
+# Kubernetes를 위한 네트워킹 설정
 cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
 overlay
 br_netfilter
@@ -283,13 +283,13 @@ EOT
 
 sudo sysctl --system
 
-# Configure containerd
+# Containerd 설정
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 sudo systemctl restart containerd
 
-# Install Kubernetes components
+# Kubernetes 구성 요소 설치
 sudo apt-get update
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
@@ -297,11 +297,11 @@ sudo apt-get update
 sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
-# Enable kubectl bash completion
+# kubectl bash 완성 설정
 echo 'source <(kubectl completion bash)' >>~/.bashrc
 kubectl completion bash >/etc/bash_completion.d/kubectl
 
-# Reboot to apply all changes
+# 모든 변경 사항을 적용하기 위해 재부팅
 sudo reboot
 
 EOF
@@ -323,11 +323,11 @@ resource "aws_instance" "mini_bastion2" {
 #!/bin/bash
 set -e
 
-# Update the package index and install necessary packages
+# 패키지 목록 업데이트 및 필요한 패키지 설치
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Set up Docker repository and install Docker
+# Docker 저장소 설정 및 설치
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -340,7 +340,7 @@ echo \
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
-# Configure Docker to use systemd as the cgroup driver
+# Docker를 systemd cgroup 드라이버로 설정
 cat << EOT | sudo tee /etc/docker/daemon.json
 {
   "exec-opts": ["native.cgroupdriver=systemd"],
@@ -355,18 +355,18 @@ EOT
 sudo systemctl restart docker
 sudo systemctl enable docker
 
-# Allow non-root user to run Docker commands
+# 일반 사용자가 Docker 명령을 사용할 수 있도록 설정
 sudo usermod -aG docker ubuntu
 
-# Install bash completion for Docker
+# Docker bash 완성 설치
 sudo apt-get install -y bash-completion
 sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
 
-# Disable swap
+# Swap 비활성화
 sudo swapoff -a
 sudo sed -i '/\/swap.img/d' /etc/fstab
 
-# Configure networking for Kubernetes
+# Kubernetes를 위한 네트워킹 설정
 cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
 overlay
 br_netfilter
@@ -383,13 +383,13 @@ EOT
 
 sudo sysctl --system
 
-# Configure containerd
+# Containerd 설정
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 sudo systemctl restart containerd
 
-# Install Kubernetes components
+# Kubernetes 구성 요소 설치
 sudo apt-get update
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
@@ -397,13 +397,12 @@ sudo apt-get update
 sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
-# Enable kubectl bash completion
+# kubectl bash 완성 설정
 echo 'source <(kubectl completion bash)' >>~/.bashrc
 kubectl completion bash >/etc/bash_completion.d/kubectl
 
-# Reboot to apply all changes
+# 모든 변경 사항을 적용하기 위해 재부팅
 sudo reboot
-
 EOF
 }
 
@@ -423,11 +422,11 @@ resource "aws_instance" "mini_bastion3" {
 #!/bin/bash
 set -e
 
-# Update the package index and install necessary packages
+# 패키지 목록 업데이트 및 필요한 패키지 설치
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Set up Docker repository and install Docker
+# Docker 저장소 설정 및 설치
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -440,7 +439,7 @@ echo \
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
-# Configure Docker to use systemd as the cgroup driver
+# Docker를 systemd cgroup 드라이버로 설정
 cat << EOT | sudo tee /etc/docker/daemon.json
 {
   "exec-opts": ["native.cgroupdriver=systemd"],
@@ -455,18 +454,18 @@ EOT
 sudo systemctl restart docker
 sudo systemctl enable docker
 
-# Allow non-root user to run Docker commands
+# 일반 사용자가 Docker 명령을 사용할 수 있도록 설정
 sudo usermod -aG docker ubuntu
 
-# Install bash completion for Docker
+# Docker bash 완성 설치
 sudo apt-get install -y bash-completion
 sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
 
-# Disable swap
+# Swap 비활성화
 sudo swapoff -a
 sudo sed -i '/\/swap.img/d' /etc/fstab
 
-# Configure networking for Kubernetes
+# Kubernetes를 위한 네트워킹 설정
 cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
 overlay
 br_netfilter
@@ -483,13 +482,13 @@ EOT
 
 sudo sysctl --system
 
-# Configure containerd
+# Containerd 설정
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 sudo systemctl restart containerd
 
-# Install Kubernetes components
+# Kubernetes 구성 요소 설치
 sudo apt-get update
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
@@ -497,11 +496,11 @@ sudo apt-get update
 sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
-# Enable kubectl bash completion
+# kubectl bash 완성 설정
 echo 'source <(kubectl completion bash)' >>~/.bashrc
 kubectl completion bash >/etc/bash_completion.d/kubectl
 
-# Reboot to apply all changes
+# 모든 변경 사항을 적용하기 위해 재부팅
 sudo reboot
 EOF
 }
