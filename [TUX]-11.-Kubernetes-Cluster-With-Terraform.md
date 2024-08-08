@@ -2,7 +2,7 @@
 ssh 접속은 10절에 써놓은 엑세스키 생성부분을 참고해서 진행하자
 ```
 # 테라폼 설치
-wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+sudo wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install terraform
 ```
@@ -218,29 +218,91 @@ resource "aws_instance" "mini_bastion1" {
   }
 
   user_data = <<EOF
+
 #!/bin/bash
-# Redirect output and errors to /var/log/user-data.log
-exec > /var/log/user-data.log 2>&1
-set -x
+set -e
 
-# Update syst성em and install httpd
-yum update -y
-yum install -y httpd
+# Update the package index and install necessary packages
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Start and enable httpd service
-systemctl start httpd
-systemctl enable httpd
+# Set up Docker repository and install Docker
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Create index.html with desired content
-cat <<EOT > /var/www/html/index.html
-<html>
-<head>
-</head>
-<body>
-    Hello bastion1
-</body>
-</html>
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  \$(. /etc/os-release && echo "\$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# Configure Docker to use systemd as the cgroup driver
+cat << EOT | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
 EOT
+
+sudo systemctl restart docker
+sudo systemctl enable docker
+
+# Allow non-root user to run Docker commands
+sudo usermod -aG docker ubuntu
+
+# Install bash completion for Docker
+sudo apt-get install -y bash-completion
+sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
+
+# Disable swap
+sudo swapoff -a
+sudo sed -i '/\/swap.img/d' /etc/fstab
+
+# Configure networking for Kubernetes
+cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOT
+
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+cat << EOT | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+EOT
+
+sudo sysctl --system
+
+# Configure containerd
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd
+
+# Install Kubernetes components
+sudo apt-get update
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+# Enable kubectl bash completion
+echo 'source <(kubectl completion bash)' >>~/.bashrc
+kubectl completion bash >/etc/bash_completion.d/kubectl
+
+# Reboot to apply all changes
+sudo reboot
+
 EOF
 }
 
@@ -258,28 +320,89 @@ resource "aws_instance" "mini_bastion2" {
 
   user_data = <<EOF
 #!/bin/bash
-# Redirect output and errors to /var/log/user-data.log
-exec > /var/log/user-data.log 2>&1
-set -x
+set -e
 
-# Update system and install httpd
-yum update -y
-yum install -y httpd
+# Update the package index and install necessary packages
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Start and enable httpd service
-systemctl start httpd
-systemctl enable httpd
+# Set up Docker repository and install Docker
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Create index.html with desired content
-cat <<EOT > /var/www/html/index.html
-<html>
-<head>
-</head>
-<body>
-    Hello bastion2
-</body>
-</html>
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  \$(. /etc/os-release && echo "\$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# Configure Docker to use systemd as the cgroup driver
+cat << EOT | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
 EOT
+
+sudo systemctl restart docker
+sudo systemctl enable docker
+
+# Allow non-root user to run Docker commands
+sudo usermod -aG docker ubuntu
+
+# Install bash completion for Docker
+sudo apt-get install -y bash-completion
+sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
+
+# Disable swap
+sudo swapoff -a
+sudo sed -i '/\/swap.img/d' /etc/fstab
+
+# Configure networking for Kubernetes
+cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOT
+
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+cat << EOT | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+EOT
+
+sudo sysctl --system
+
+# Configure containerd
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd
+
+# Install Kubernetes components
+sudo apt-get update
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+# Enable kubectl bash completion
+echo 'source <(kubectl completion bash)' >>~/.bashrc
+kubectl completion bash >/etc/bash_completion.d/kubectl
+
+# Reboot to apply all changes
+sudo reboot
+
 EOF
 }
 
@@ -297,28 +420,88 @@ resource "aws_instance" "mini_bastion3" {
 
   user_data = <<EOF
 #!/bin/bash
-# Redirect output and errors to /var/log/user-data.log
-exec > /var/log/user-data.log 2>&1
-set -x
+set -e
 
-# Update system and install httpd
-yum update -y
-yum install -y httpd
+# Update the package index and install necessary packages
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https
 
-# Start and enable httpd service
-systemctl start httpd
-systemctl enable httpd
+# Set up Docker repository and install Docker
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Create index.html with desired content
-cat <<EOT > /var/www/html/index.html
-<html>
-<head>
-</head>
-<body>
-    Hello bastion3
-</body>
-</html>
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  \$(. /etc/os-release && echo "\$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# Configure Docker to use systemd as the cgroup driver
+cat << EOT | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
 EOT
+
+sudo systemctl restart docker
+sudo systemctl enable docker
+
+# Allow non-root user to run Docker commands
+sudo usermod -aG docker ubuntu
+
+# Install bash completion for Docker
+sudo apt-get install -y bash-completion
+sudo curl https://raw.githubusercontent.com/docker/docker-ce/master/components/cli/contrib/completion/bash/docker -o /etc/bash_completion.d/docker.sh
+
+# Disable swap
+sudo swapoff -a
+sudo sed -i '/\/swap.img/d' /etc/fstab
+
+# Configure networking for Kubernetes
+cat << EOT | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOT
+
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+cat << EOT | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+EOT
+
+sudo sysctl --system
+
+# Configure containerd
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd
+
+# Install Kubernetes components
+sudo apt-get update
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+# Enable kubectl bash completion
+echo 'source <(kubectl completion bash)' >>~/.bashrc
+kubectl completion bash >/etc/bash_completion.d/kubectl
+
+# Reboot to apply all changes
+sudo reboot
 EOF
 }
 
