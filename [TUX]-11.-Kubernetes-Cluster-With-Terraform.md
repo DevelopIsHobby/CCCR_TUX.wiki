@@ -1,5 +1,6 @@
 기존 컨트롤 플레인에는 이미 쿠버네티스 클러스터가 존재하기 때문에 새로운 컨트롤 플레인을 생성해야한다.
 ssh 접속은 10절에 써놓은 엑세스키 생성부분을 참고해서 진행하자
+- aws cli도 설치해야한다. 10절 참고
 ```
 # 테라폼 설치
 sudo wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
