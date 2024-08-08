@@ -619,5 +619,5 @@ ssh -i "eks-node-public-key.pem" ec2-user@43.201.97.85
     - Memory : 4GiB
     - Storage : 30GiB + 30GiB
 
-![image](https://github.com/user-attachments/assets/1d3a26e9-af38-4cb6-bd17-d5952004c7ad)
+![image](https://github.com/user-attachments/assets/488f8ef0-2c35-4ac0-b853-d16704e9dcd5)
 - AWS에서 Ubutu 20.04 LTS를 설치하면, SQL 서버도 함께 설치되는데 SQL 서버설치가 안된다고 나오므로 22.04로 변경한다.
