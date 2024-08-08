@@ -66,3 +66,8 @@ dashboards - import
 ![image](https://github.com/user-attachments/assets/c7d998df-3774-4c19-976d-b726694186ca)
 
 ID를 입력하면 생성이 가능하다
+
+```
+# 삭제 =
+helm uninstall prom -n monitor
+```
