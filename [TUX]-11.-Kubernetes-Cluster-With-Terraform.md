@@ -343,3 +343,13 @@ ssh -i "eks-node-public-key.pem" ec2-user@43.201.97.85
 
 ![image](https://github.com/user-attachments/assets/488f8ef0-2c35-4ac0-b853-d16704e9dcd5)
 - AWS에서 Ubutu 20.04 LTS를 설치하면, SQL 서버도 함께 설치되는데 SQL 서버설치가 안된다고 나오므로 22.04로 변경한다.
+
+- 쿠버네티스 클러스터를 형성하기 위해선, 컨트롤플레인과 노드들끼리 통신이 이루어져야하는데, 생성되는 EC2는 모두 사설IP만 갖는다.
+
+![image](https://github.com/user-attachments/assets/c50d3bc2-ae09-4d8d-999f-87a67d1bc0e3)
+- 이렇게 퍼블릭 IP가 있다고 나오지만, EC2로 접속해서 IP를 확인해보면 사설IP만 존재한다.
+
+![image](https://github.com/user-attachments/assets/4dcf4d60-498b-4348-b0b2-9b77d6942a9f)
+- 그래서 호스트 우분투로 핑을 보냈을 때 통신이 되지 않음
+
+![image](https://github.com/user-attachments/assets/7e475928-691c-48ec-a147-faae1311419b)
