@@ -129,9 +129,66 @@ TestConnect.java는 간단하게 jdbc를 연결하고, 실행되는것에 중점
 간단하게 rs 객체를 사용하여 select문까지 실행되도록 한 코드이다.
 
 ```
+import java.util.*;
+import java.sql.*;
+import com.machbase.jdbc.*;
+
+public class TestConnect {
+    public static Connection connect()
+    {
+        Connection conn = null;
+        try
+        {
+            String sURL = "jdbc:machbase://192.168.1.40:5656/weather_data";
+            Properties sProps = new Properties();
+            sProps.put("user", "sys");
+            sProps.put("password", "manager");
+
+            Class.forName("com.machbase.jdbc.driver");
+            conn = DriverManager.getConnection(sURL, sProps);
+        }
+        catch ( ClassNotFoundException ex )
+        {
+            System.err.println("Exception : unable to load mach jdbc driver class");
+        }
+        catch ( Exception e )
+        {
+            System.err.println("Exception : " + e.getMessage());
+        }
+        return conn;
+    }
+
+    public static void main(String[] args) throws Exception
+    {
+        Connection conn = null;
+
+        try
+        {
+            conn = connect();
+            if( conn != null )
+            {
+                System.out.println("mach JDBC connected.");
+            }
+        }
+        catch( Exception e )
+        {
+            System.err.println("Exception : " + e.getMessage());
+        }
+        finally
+        {
+            if( conn != null )
+            {
+                conn.close();
+                conn = null;
+            }
+        }
+    }
+}
 
 ```
-
+![image](https://github.com/user-attachments/assets/3747d506-8181-42c4-b400-ddb45be731d3)
+- JDBC 로딩이 안된다고 나오는데, JDBC가 아예 작동을 안하면 class파일도 안만들어져야 한다.
+- class파일은 만들어지는데 JDBC로딩이 안되는 상황 ... 일단 이전에 연결이 되었었고, .jar파일 실행은 정상적으로 되므로 넘어간다.
 
 
 ---
