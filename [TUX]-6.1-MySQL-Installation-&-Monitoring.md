@@ -3,6 +3,7 @@ Machbase에서 MySQL로 변경 이유 : 1)센서 데이터를 사용하지 않�
 
 ## MySQL 설치
 ```
+sudo apt-get install mysql-server
 vim mysql-deployment.yaml
 ```
 ```
@@ -230,3 +231,135 @@ python3 weather.py
 ```
 ![image](https://github.com/user-attachments/assets/49531a25-a0ad-4efa-9127-3a09562cf03d)
 ![image](https://github.com/user-attachments/assets/f8ccb3a0-fc98-4033-a6c1-26c20d166176)
+
+## 그라파나 연동
+- Grafana Home -> Connections -> Data sources -> Add data source
+
+![image](https://github.com/user-attachments/assets/8248f675-dd05-4f6e-9601-c505fa0f3a83)
+![image](https://github.com/user-attachments/assets/704d1914-df73-454f-b20a-c4d8b645dd80)
+![image](https://github.com/user-attachments/assets/202d177a-ca16-4825-b48a-740cca77f7f7)
+- 대시보드 -> New dashboard -> ADD new Visulization(Edit panel)
+
+- 날씨데이터는 변화가 없어서 fakedata.py 사용
+```
+pip install mysql-connector-python
+vim censor_data.py
+```
+```
+import mysql.connector
+from mysql.connector import errorcode
+from datetime import datetime  
+import time
+import random
+
+# MySQL 연결 설정
+hostname = '192.168.1.44'
+port = 3306
+root_user = 'root'  # MySQL 루트 사용자
+root_password = '1234'  # MySQL 루트 사용자 비밀번호
+
+# 데이터베이스와 사용자 정보
+db_user = 'censor'  # 사용할 MySQL 사용자 이름
+db_password = '1234'  # 사용할 MySQL 사용자 비밀번호
+database = 'censor_data'  # 사용할 데이터베이스 이름
+
+def create_database_and_user(cursor):
+    try:
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {database};")
+        cursor.execute(f"CREATE USER IF NOT EXISTS '{db_user}'@'%' IDENTIFIED BY '{db_password}';")
+        cursor.execute(f"GRANT ALL PRIVILEGES ON {database}.* TO '{db_user}'@'%';")
+        cursor.execute("FLUSH PRIVILEGES;")
+        print("Database and user created or already exist.")
+    except mysql.connector.Error as err:
+        print(f"Failed to create database and user: {err}")
+
+def create_table(cursor):
+    create_table_query = f"""
+    CREATE TABLE IF NOT EXISTS DHTDATA (
+        time DATETIME,
+        data_1 VARCHAR(20),
+        value_1 DOUBLE,
+        data_2 VARCHAR(20),
+        value_2 DOUBLE,
+        PRIMARY KEY (time)
+    );
+    """
+    try:
+        cursor.execute(create_table_query)
+        print("Table created or already exists.")
+    except mysql.connector.Error as err:
+        print(f"Failed to create table: {err}")
+
+def execute_query(query, cursor, conn):
+    try:
+        cursor.execute(query)
+        conn.commit()
+        return 0
+    except mysql.connector.Error as err:
+        print(f"DB Query Failed, {err}: {query}")
+        return 2
+
+def get_data_insert_query(table_name: str, timestamp: str, data_1: str, value_1: any, data_2:str, value_2: any):
+    return f"""INSERT INTO {table_name} (time, data_1, value_1, data_2, value_2) VALUES ("{timestamp}", "{data_1}", {value_1}, "{data_2}", {value_2});"""
+
+if __name__ == "__main__":
+    try:
+        # 루트 사용자로 연결
+        conn = mysql.connector.connect(
+            host=hostname,
+            port=port,
+            user=root_user,
+            password=root_password
+        )
+        cursor = conn.cursor()
+
+        # 데이터베이스와 사용자 생성
+        create_database_and_user(cursor)
+
+        # 사용자로 다시 연결
+        conn.close()
+        conn = mysql.connector.connect(
+            host=hostname,
+            port=port,
+            user=db_user,
+            password=db_password,
+            database=database
+        )
+        cursor = conn.cursor()
+
+        # 테이블 생성
+        create_table(cursor)
+
+        while True:
+            try:
+                # 랜덤 데이터 생성
+                temperature = random.uniform(10, 50)
+                humidity = random.uniform(40, 70)
+
+                if temperature is not None and humidity is not None:
+                    # 현재 시간을 'YYYY-MM-DD HH:MM:SS' 형식의 문자열로 가져오기
+                    current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+                    # 실시간 타임스탬프와 함께 쿼리 생성
+                    query = get_data_insert_query('DHTDATA', current_time, 'temperature', temperature, 'humidity', humidity)
+
+                    # 생성된 쿼리를 데이터베이스로 전송
+                    execute_query(query, cursor, conn)
+
+                    # 1초마다 실행
+                    time.sleep(1)
+
+            except Exception as e:
+                print(f"An error occurred during the loop: {e}")
+                break
+
+    except mysql.connector.Error as err:
+        print(f"Error: {err}")
+    finally:
+        if conn.is_connected():
+            cursor.close()
+            conn.close()
+
+```
+
+![image](https://github.com/user-attachments/assets/bd99bc76-803d-4bef-8c20-6c83f8843b1a)
