@@ -26,7 +26,6 @@ cd machbase-sdk
 sudo tar -zxf machbase-SDK-8.0.25.official-LINUX-X86-64-release.tgz 
 ```
 
-
 ---
 
 
@@ -64,6 +63,7 @@ source /etc/profile
 ## 변수 설정잘되었는지 확인하기
 echo $JAVA_HOME
 ``` 
+![image](https://github.com/user-attachments/assets/dd47dd22-8861-4c05-989e-5e494114c15f)
 
 
 ---
@@ -75,6 +75,11 @@ echo $JAVA_HOME
 아래와 같이 명령어를 구동한후 권한까지 똑같이 들어있는지 확인할것.
 문서에는 권한에 대한 이야기가 없었으나 권한 설정을 해주지않으면 계속 에러를 뱉으므로 권한까지 맞춰준다.
 현재 서버에는 권한이 다르게 지정되어있어서 chmod g+rw machbase.jar 로 권한을 추가로 주었다. 
+
+
+![image](https://github.com/user-attachments/assets/91dab1e5-29a4-455a-bf38-de132a7b146d)
+- 사용자가 root로 나와 있음
+
 
 ```
 cd $MACHBASE_HOME/lib
