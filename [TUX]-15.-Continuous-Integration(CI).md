@@ -51,4 +51,43 @@
 - Actions -> new workflow -> Java with Gradle 템플릿 선택
 
 ![image](https://github.com/user-attachments/assets/5238b191-4d46-4c52-b8f6-fd213db5f949)
- 
+- .jar파일을 실행하면 웹 서비스가 시작된다. 
+
+![image](https://github.com/user-attachments/assets/11a12d1d-6712-42ba-badb-c48fc700589f)
+- Dockerfile 작성
+
+```
+vim Dockerfile
+```
+
+```
+# 베이스 이미지 설정
+FROM openjdk:17-jdk-slim
+
+# 작업 디렉토리 설정
+WORKDIR /app
+
+# 현재 디렉토리의 .jar파일을 파드 안으로 복사
+COPY /home/user/cicd/tux_weather_test-0.0.3.jar /app/weather.jar
+
+# 애플리케이션 실행 명령어
+ENTRYPOINT ["java", "-jar", "/app/weather.jar"]
+
+```
+
+- Github에 도커파일 push 해야한다. 
+```
+git init
+
+# 깃허브와 동기화
+git pull --rebase origin main
+# 충돌이 발생할 경우 충돌을 해결한 후 계속 진행합니다.
+git rebase --continue
+
+# 도커파일 업로드
+git add Dockerfile
+git branch -m master main 
+git commit -m "Dockerfile upload"
+git push origin main
+```
+![image](https://github.com/user-attachments/assets/94c6bb2c-d5eb-458f-bb23-970a6a8c519b)
