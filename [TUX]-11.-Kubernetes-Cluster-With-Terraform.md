@@ -353,3 +353,4 @@ ssh -i "eks-node-public-key.pem" ec2-user@43.201.97.85
 - 그래서 호스트 우분투로 핑을 보냈을 때 통신이 되지 않음
 
 ![image](https://github.com/user-attachments/assets/7e475928-691c-48ec-a147-faae1311419b)
+- 호스트 우분투와 EC2간에 통신이 이루어지지 않기 때문에 EC2를 호스트의 클러스터안으로 추가하는 것은 어려워보임
