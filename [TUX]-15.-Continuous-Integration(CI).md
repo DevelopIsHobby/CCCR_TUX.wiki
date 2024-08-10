@@ -51,7 +51,65 @@
 - Actions -> new workflow -> Java with Gradle 템플릿 선택
 
 ![image](https://github.com/user-attachments/assets/5238b191-4d46-4c52-b8f6-fd213db5f949)
-- .jar파일을 실행하면 웹 서비스가 시작된다. 
+```
+actions.yml
+```
+```
+name: BuildAndPushImages
+
+#main에 푸쉬된 경우 action.yml에 작성한 내용 수행
+on:
+  push:
+    branches:
+      - main
+
+env:
+  DOCKER_REGISTRY: docker.io
+  IMAGE_REPO: mskim6518/argocd-k8s
+  VERSION : 0.0.3
+
+jobs:
+  ci_cd_pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: source code checkout
+        # uses의 경우 Marketplace에 사전 정의된 내용을 이용하여 step 수행 
+        uses: actions/checkout@v3
+        
+        # JDK 17 설치
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'adopt'
+          java-version: '17'
+
+        # gradle 파일 실행을 위한 권한 설정
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+        
+        # Gradle을 이용해 빌드 진행
+      - name: Build with Gradle
+        run: ./gradlew build
+        
+        # 도커허브 로그인
+      - name: Log in to Docker hub
+        uses: docker/login-action@v1
+        with:
+          registry: ${{ env.DOCKER_REGISTRY }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: 서버 이미지 빌드 및 푸시
+        id: build_and_push_server
+        # run의 경우 직접 기재한 커맨드 수행 
+        # 도커허브에 weather-${{ version }}으로 저장 
+        run: |
+           docker build -f Dockerfile -t ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_REPO }}:weather-${{ env.VERSION }} .
+           docker push ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_REPO }}:weather-${{ env.VERSION }}
+```
+
+
+- 현재 서버에서는 .jar파일을 실행하면 웹 서비스가 시작된다. 
 
 ![image](https://github.com/user-attachments/assets/11a12d1d-6712-42ba-badb-c48fc700589f)
 - Dockerfile 작성
@@ -67,11 +125,11 @@ FROM openjdk:17-jdk-slim
 # 작업 디렉토리 설정
 WORKDIR /app
 
-# 현재 디렉토리의 .jar파일을 파드 안으로 복사
-COPY /home/user/cicd/tux_weather_test-0.0.3.jar /app/weather.jar
+# 현재 디렉토리의 .jar파일을 파드 안으로 복사(build/libs 아닌 다른 경로 입력하면 빌드 안됨)
+COPY build/libs/tux_weather_test-0.0.3.jar weather.jar
 
 # 애플리케이션 실행 명령어
-ENTRYPOINT ["java", "-jar", "/app/weather.jar"]
+ENTRYPOINT ["java", "-jar", "/weather.jar"]
 
 ```
 
@@ -91,3 +149,9 @@ git commit -m "Dockerfile upload"
 git push origin main
 ```
 ![image](https://github.com/user-attachments/assets/94c6bb2c-d5eb-458f-bb23-970a6a8c519b)
+- workflow 확인
+
+![image](https://github.com/user-attachments/assets/1c686a84-fdaa-4913-8eb2-cdd9c05b31a5)
+- 도커 허브 확인
+
+![image](https://github.com/user-attachments/assets/6d6b32e8-69b0-4c4b-a1cc-77d573340898)
