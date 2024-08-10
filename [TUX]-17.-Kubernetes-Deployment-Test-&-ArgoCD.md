@@ -91,3 +91,44 @@ spec:
 
 - 과정을 정리하면
     - Push -> Github Action Workflow -> JAR build -> Docker Image Build -> Doker Image push -> deployment.yml change -> argoCD -> Kubernetes cluster change
+
+```
+vim weather.yml
+```
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-deployment
+  annotations:
+    kubernetes.io/change-cause: rs1     # deployment를 롤백시켜주는 애너테이션
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: weather
+  template:
+    metadata:
+      labels:
+        app: weather
+    spec:
+      containers:
+      - name: weather-server
+        image: mskim6518/argocd-k8s
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather-svc-lb
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 8080
+  selector:
+    app: weather
+```
+- 이렇게 할 경우, weather.yml이 깃허브에 업로드 될 때마다 가장 최신 버전의 이미지를 가져와 배포한다.
