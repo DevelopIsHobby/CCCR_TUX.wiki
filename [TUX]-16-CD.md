@@ -92,3 +92,41 @@ COPY build/libs/tux_weather_test-0.0.3.jar /app/weather.jar
 ENTRYPOINT ["java", "-jar", "/app/weather.jar"]
 
 ```
+![image](https://github.com/user-attachments/assets/a00bc241-b9a7-44ea-abf1-761596eaba1d)
+```
+docker pull mskim6518/argocd-k8s:weather-0.0.3-8
+sudo docker image ls
+sudo docker container run -itd mskim6518/argocd-k8s:weather-0.0.3-8
+sudo docker container ls
+```
+![image](https://github.com/user-attachments/assets/378f3268-6fbe-46dd-9a95-47bf531e01dd)
+![image](https://github.com/user-attachments/assets/c419f1c9-4261-42a6-b6b9-f11c808e3630)
+- 컨테이너 안에 weather.jar 파일이 존재하는 것을 확인
+- 컨테이너를 지우고, 포트를 연결해본다.
+```
+sudo docker container run -itd -p 8081:8080 mskim6518/argocd-k8s:weather-0.0.3-8
+# 현재 컨트롤 플레인의 ip : 192.168.1.25
+curl 192.168.1.25:8081
+```
+![image](https://github.com/user-attachments/assets/db0915bc-be4a-42b4-910b-68cb944bca70)
+![image](https://github.com/user-attachments/assets/ff6a5613-9373-4e31-af2b-ad38cb429690)
+- 도커이미지를 통해 스프링부트가 실행되긴했지만, 에러가 발생하였다.
+
+```
+# 베이스 이미지 설정
+FROM openjdk:17-jdk-slim
+
+# 작업 디렉토리 설정(디렉토리가 없으면 자동 생성)
+WORKDIR /app
+
+# 현재 디렉토리의 .jar파일을 파드 안으로 복사
+COPY build/libs/tux_weather_test-0.0.3.jar /app/weather.jar
+
+# 애플리케이션 실행 명령어
+#ENTRYPOINT ["java", "-jar", "/app/weather.jar"]
+```
+- .jar파일 실행을 주석처리하고, 컨테이너로 접속하여 직접 실행시켜 보기로한다.
+
+![image](https://github.com/user-attachments/assets/8d3fc479-0cc8-4a32-9da3-d881e984af1d)
+![image](https://github.com/user-attachments/assets/d936d73c-b6a1-457d-be84-c8a57a5839cf)
+- 데이터베이스에 데이터가 없어서 그런 것 같다.
