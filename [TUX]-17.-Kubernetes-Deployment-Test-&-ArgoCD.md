@@ -132,3 +132,109 @@ spec:
     app: weather
 ```
 - 이렇게 할 경우, weather.yml이 깃허브에 업로드 될 때마다 가장 최신 버전의 이미지를 가져와 배포한다.
+- 다만, 매번 weather.yml을 수동으로 커밋해야한다.
+
+## 자동화
+- 워크플로우 변경
+```
+name: BuildAndPushImages
+
+#main에 푸쉬된 경우 action.yml에 작성한 내용 수행
+on:
+  push:
+    branches:
+      - main
+
+env:
+  DOCKER_REGISTRY: docker.io
+  IMAGE_REPO: mskim6518/argocd-k8s
+  VERSION : 0.0.3
+
+jobs:
+  ci_cd_pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: source code checkout
+        # uses의 경우 Marketplace에 사전 정의된 내용을 이용하여 step 수행 
+        uses: actions/checkout@v3
+        
+      - name: Copy Secret variable
+        env:
+          ENV_SECRET: ${{ secrets.ENV_SECRET }}
+          ENV_SECRET_DIR: src/main/resources
+          ENV_SECRET_DIR_FILE_NAME: .env
+        run:
+          echo $ENV_SECRET | base64 --decode > $ENV_SECRET_DIR/$ENV_SECRET_DIR_FILE_NAME
+ 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'adopt'
+          java-version: '17'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build
+        
+      - name: Log in to Docker hub
+        uses: docker/login-action@v1
+        with:
+          registry: ${{ env.DOCKER_REGISTRY }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: 서버 이미지 빌드 및 푸시
+        id: build_and_push_server
+         # run의 경우 직접 기재한 커맨드 수행 
+        run: |
+           docker build --platform linux/arm64 -f Dockerfile -t ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_REPO }}:weather-${{ env.VERSION }}-${{ github.run_number }} .
+           docker push ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_REPO }}:weather-${{ env.VERSION }}-${{ github.run_number }}
+      # weather.yml의 경로는, 현재 작업중인 git 디렉토리 기준이다. /home/user/cicd/weather.yml이지만, 작업 디렉토리가 /home/user/cicid 이기 때문에 .weather.yml로 작성한다.
+      - name: Update Kubernetes manifest
+        run: |
+          sed -i 's#image:.*#image: ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_REPO }}:weather-${{ env.VERSION }}-${{ github.run_number }}#' ./weather.yml
+      # 토큰은 미리 발급 받고, 시크릿으로 저장해야한다.
+      - name: Commit and push changes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.email "minorchy@naver.com"
+          git config --global user.name "DevelopIsHobby"
+          git add ./weather.yml
+          git commit -m "Update Kubernetes manifest with new Docker image"
+          git push https://$GITHUB_ACTOR:$GITHUB_TOKEN@github.com/${{ github.repository }}.git HEAD:main
+```
+- 토큰 발급 확인
+
+![image](https://github.com/user-attachments/assets/edac0962-c1b1-47d8-88d4-aa6146900cf5)
+- 시크릿에 토큰 등록
+
+![image](https://github.com/user-attachments/assets/d7f7667f-9db1-4512-9d1a-72abb5a03d3c)
+- 이대로 진행하면 
+
+![image](https://github.com/user-attachments/assets/880bb303-f551-4b39-b6be-99c41500c25c)
+- 권한이 거부되었다고 나올 것이다.
+- Settings -> Action -> General -> Workflow permissions
+
+![image](https://github.com/user-attachments/assets/e1adebe7-6b1e-47f6-b553-a9a83ef96b1d)
+![image](https://github.com/user-attachments/assets/79c673bd-6753-4890-8b5b-d2fef588e7dd)
+- `Read and write permission`체크하고 Save
+
+![image](https://github.com/user-attachments/assets/fd3f6af9-d1aa-43ec-9475-aff405e42edf)
+- 현재 6개의 버전이 존재한다.
+- workflow 실행
+
+![image](https://github.com/user-attachments/assets/5ad119c5-09c1-467b-b8fc-d97890191fc1)
+![image](https://github.com/user-attachments/assets/22492eba-25fc-47fd-8996-6b7e3c9df808)
+- 버전이 새로 추가되어 버전이 7개가 되었다.
+
+![image](https://github.com/user-attachments/assets/276e4305-997d-4944-8a1a-d546f6f3174d)
+![image](https://github.com/user-attachments/assets/a4d4af61-7fdf-4dac-b152-4b99ea268188)
+- 최신 버전인 37버전의 이미지를 가져와 파드가 생성되었다.
+
+- 만약 워크플롤우에서 깃허브와 깃디렉토리가 달라 push가 되지 않는다면, 깃디렉토리에서 다음 명령어를 진행해 동기화 한 후 워크플로우를 다시 실행한다.
+```
+git pull --rebase origin main 
+```
