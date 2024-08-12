@@ -141,15 +141,10 @@ public class WeatherRepositoryImpl implements WeatherRepository{
         Connection conn = null;
         try
         {
-            // Dotenv dotenv = Dotenv.load();
-            //String user = dotenv.get("DB_USER");
-            //String password = dotenv.get("DB_PASSWORD");
-            //String url = dotenv.get("DB_URL");
-            //String sURL = "jdbc:machbase://"+url+"/machbasedb";
-
-            String user = "sys";
-            String password = "manager";
-            String url = "192.168.1.40:5656";
+            Dotenv dotenv = Dotenv.load();
+            String user = dotenv.get("DB_USER");
+            String password = dotenv.get("DB_PASSWORD");
+            String url = dotenv.get("DB_URL");
             String sURL = "jdbc:machbase://"+url+"/machbasedb";
 
             log.info("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ url?"+url);
