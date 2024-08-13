@@ -218,6 +218,11 @@ Go to IP Tab --> Firewall --> NAT
 action= accept
 
 
+![image](https://github.com/user-attachments/assets/93e498fc-267c-4fa7-bba1-fe06eebaaa70)
+address list 등록
+
+
+
 
 여기까지 하면 연결 상태가 되어야 한다
 
