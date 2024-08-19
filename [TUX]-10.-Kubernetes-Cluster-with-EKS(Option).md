@@ -25,7 +25,7 @@ vim eks-manager_accessKeys.csv
 ```
 ```
 Access key ID,Secret access key
-AKIAYVAKEC6D2IEIDMFY,jz4XIO5aBNr1aCvr1MP/Yr5W/oLdvBpLgbFsQloz
+#삭제
 ```
 ```
 aws configure
