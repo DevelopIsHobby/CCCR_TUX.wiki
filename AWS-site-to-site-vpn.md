@@ -85,7 +85,7 @@ net.ipv4.conf.all.send_redirects = 0
 sudo sysctl -p
 
 
-/etc/ipsec.config 내용 추가
+/etc/ipsec.conf 내용 추가
 
 ```
 conn Tunnel1
