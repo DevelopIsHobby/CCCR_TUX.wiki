@@ -11,25 +11,46 @@ AWS site-to-site VPN을 이용하기 위해서는 IKE VPN을 사용해야 하는
 
 ### AWS 설정 - VPC
 
+1. AWS에서 사용할 VPC를 생성해야 한다
 
 ![image](https://github.com/user-attachments/assets/2edf9e6b-774f-4bed-a30e-038923388453)
 
 ![image](https://github.com/user-attachments/assets/44ac2fc6-d1a3-406e-bdc0-9b11c25a8c39)
 
+2. 라우팅 테이블을 작성한다
+
+인터넷 게이트웨이를 추가하고
 ![image](https://github.com/user-attachments/assets/ebd6ed4a-cc77-4299-a59a-d4d64a636b3d)
 
+서브넷과 연결한다
 ![image](https://github.com/user-attachments/assets/3ac662f7-0eee-4cf0-b6fe-98dfa0d2fe74)
 
 
 ### AWS 설정 - VPN
 
+1. 고객 게이트웨이 생성
+
+온프레미스의 public ip를 입력해야 한다
 ![image](https://github.com/user-attachments/assets/8eb8ff0a-2314-49f7-99c2-7ec79eb49393)
 
+2. 가상 프라이빗 게이트웨이 생성
 
+생성한 다음 VPC에 연결하도록 한다
 ![image](https://github.com/user-attachments/assets/24f318bb-eb9b-4cbe-bb43-458c8ade86f3)
 
+3. site-to-site VPN 연결
 
+앞서 생성한 게이트웨이를 선택하고 라우팅은 일단 static으로 설정, 온프레미스 서브넷 CIDR 입력한다
 ![image](https://github.com/user-attachments/assets/b55c0b08-4545-4225-a01d-427916d08edb)
+
+4. 라우팅 전파 설정
+
+앞서 생성한 라우팅 테이블을 선택
+
+가상 사설 게이트웨이를 통해 경로 전파를 설정해야 한다
+
+![image](https://github.com/user-attachments/assets/ae5d2c4f-fde2-4714-8a19-5e5aebcd667a)
+
 
 
 구성 다운로드를 선택
