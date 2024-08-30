@@ -1,230 +1,118 @@
-```
-! #1: IPSec Proposal Configuration
-!
-! An IPsec proposal defines the IPsec parameters for encryption, authentication, Diffie-Hellman, and lifetime.
-! Please note, these sample configurations are for the minimum requirement of AES128, SHA1, and DH Group 2.
-! Category "VPN" connections in the GovCloud region have a minimum requirement of AES128, SHA2, and DH Group 14.
-! You will need to modify these sample configuration files to take advantage of AES256, SHA256,  or other DH
-! groups like 2, 14-18, 22, 23, and 24.
-! Higher parameters are only available for VPNs of category "VPN," and not for "VPN-Classic".
+### 개요
 
-Go to IP Tab --> IPsec --> Proposals
+VPN을 구성하여 온프레미스 네트워크와 퍼블릭 클라우드(여기에서는 AWS)를 연결
 
-      a. Click on "+" button
-      b. Name: ipsec-vpn-09d6338b9b4e54dbb-0
-      c. Auth. Algorithms: sha1
-      d. Encr. Algorithms: aes-128-cbc
-      e. Lifetime: 01:00:00
-      f. PFS Group: modp1024
-      g. Select Apply and Ok
-```
+AWS에서 생성한 EC2 인스턴스를 worker node로 사용할 수 있도록 하는 것이 목적
 
-![image](https://github.com/user-attachments/assets/8166f9ae-2f0a-4f0b-8542-355b619c77b6)
+AWS site-to-site VPN을 이용하기 위해서는 IKE VPN을 사용해야 하는데
 
-```
-Go to IP Tab --> IPsec --> Profile
-
-6) Click on "+" button
-      a. Profile name: profile-vpn-09d6338b9b4e54dbb-0
-      b. Hash Algorith: sha1
-      c. Encryption Algorithm: aes-128
-      d. DH Group: modp1024
-      e. Lifetime: 08:00:00
-      f. DPD Interval: 10
-      g. DPD Maximum Failures: 3
-      h. Select Apply and Ok
-
-Go to IP Tab --> IPsec --> Peer
-
-      a. Address: 3.34.167.127
-      b. Local Address: 112.216.14.252
-      c. Profile: profile-vpn-09d6338b9b4e54dbb-0
-      d. Exchange Mode: IKE2
-      e. Select Apply and Ok
-
-Go to IP Tab --> IPsec --> Identities
-
-      a. Auth Method: Pre-Shared key
-      b. Secret: ww3f6MTY9qwCpJ5mBiTKdUZC2K7J4jX_
-      c. Select Apply and Ok
-```
+라우터가 지원하지 않는 경우 strongswan을 사용하여 라우터 역할을 할 서버를 하나 만들어주도록 한다
 
 
-![image](https://github.com/user-attachments/assets/e080e87e-bb4b-461a-a294-2596c7d0e999)
-
-![image](https://github.com/user-attachments/assets/88e5aa02-4a37-4fad-9bb2-cdf74b2cf5e0)
-profile default 말고 생성한 것
+### AWS 설정 - VPC
 
 
-![image](https://github.com/user-attachments/assets/ea5e1c36-867f-43cb-816e-de8479d49dd6)
+![image](https://github.com/user-attachments/assets/2edf9e6b-774f-4bed-a30e-038923388453)
 
-peer 생성한 것으로 변경
+![image](https://github.com/user-attachments/assets/44ac2fc6-d1a3-406e-bdc0-9b11c25a8c39)
+
+![image](https://github.com/user-attachments/assets/ebd6ed4a-cc77-4299-a59a-d4d64a636b3d)
+
+![image](https://github.com/user-attachments/assets/3ac662f7-0eee-4cf0-b6fe-98dfa0d2fe74)
 
 
-active peer 탭 눌러서 확인
+### AWS 설정 - VPN
+
+![image](https://github.com/user-attachments/assets/8eb8ff0a-2314-49f7-99c2-7ec79eb49393)
+
+
+![image](https://github.com/user-attachments/assets/24f318bb-eb9b-4cbe-bb43-458c8ade86f3)
+
+
+![image](https://github.com/user-attachments/assets/b55c0b08-4545-4225-a01d-427916d08edb)
+
+
+구성 다운로드를 선택
+
+![image](https://github.com/user-attachments/assets/2fb6b289-12fe-499d-8198-d2392ca539ac)
+
+일단 필요한 정보는 이것 뿐이다
+
+![image](https://github.com/user-attachments/assets/5e89abba-7075-4c9b-96ca-fea8115f3103)
+
+
+
+### 온프레미스 strongswan 구성
 
 
 ```
-! ----------------------------------------------------------------------------
-! #3: Tunnel Interface Configuration
-!
-! A tunnel interface is configured to be the logical interface associated
-! with the tunnel. All traffic routed to the tunnel interface will be
-! encrypted and transmitted to the VPC. Similarly, traffic from the VPC
-! will be logically received on this interface.
-! The address of the interface is configured with the setup for your
-! Customer Gateway. If the address changes, the Customer Gateway and VPN
-! Connection must be recreated with Amazon VPC.
-
-Go to IP Tab --> Addresses
-
-      a. Click on "+" button
-      b. Address: 169.254.98.50/30
-      b. Interface: Select the WAN/Outside interface
-      c. Select Apply and Ok
-```
-
-![image](https://github.com/user-attachments/assets/3c0f8a39-70cf-4714-8e98-35fbc0739bf6)
-
-
-
-```
-Go to IP Tab --> IPsec --> Policies
-
-1) Click on "+" button and select the General Tab
-      a. Src. Address: 0.0.0.0/0
-      b. Dst. Address: 0.0.0.0/0
-
-2) Click on Action Tab
-      a. Select Tunnel
-      b. SA Src. Address: 112.216.14.252
-      c. SA Dst. Address: 3.34.167.127
-      d. Proposal: ipsec-vpn-09d6338b9b4e54dbb-0
-      e. Select Apply and Ok
-
-
-Customer gateway inside IP Address: 169.254.98.50
-Virtual Private gateway inside Address: 169.254.98.49
-
-
-! However, in MikroTik router IPSec operates even below the routing table and hence, creating IKE policy with
-! any (0.0.0.0/0) to any (0.0.0.0/0) causes internal routing issues. To overcome this create a second IPsec policy
-! exempting local networks from encryption and move this policy to top with high priority:
-
-Go to IP Tab --> IPsec --> Policies
-
-3) Click on "+" button and select the General Tab
-      a. Src. Address: 0.0.0.0/0
-      b. Dst. Address: local subnet/mask
-      c. Protocol all
-
-4) Click on Action Tab
-
-      a. Action: none
-      b. Level: require
-      c. IPsec Protocols: esp
-      d. Select Tunnel
-      e. SA Src. Address: 0.0.0.0
-      f. SA Dst. Address: 0.0.0.0
-      g. Proposal: default
-      h. Select Apply and Ok
-```
-
-![image](https://github.com/user-attachments/assets/74bb9f53-ea52-4700-8930-cdaacd206484)
-
-peer: 만든 것, address list 보고 참조 위의 address 추가한 것 근거로 함 proposal은 생성한 것으로 변경
-
-![image](https://github.com/user-attachments/assets/babeb01f-90df-4206-924a-932634f273f7)
-
-peer: 만든 것, src: 온프레미스 네트워크 dst: AWS VPC CIDR proposal은 default
-
-
-```
-! ----------------------------------------------------------------------------
-! #4: Border Gateway Protocol (BGP) Configuration
-!
-! BGP is used within the tunnel to exchange prefixes between the
-! Virtual Private Gateway and your Customer Gateway. The Virtual Private Gateway
-! will announce the prefix corresponding to your VPC.
-!
-! The local BGP Autonomous System Number (ASN): 65000
-! is configured as part of your Customer Gateway. If the ASN must
-! be changed, the Customer Gateway and VPN Connection will need to be recreated with AWS.
-
-Go to Configure Routing --> BGP --> Instances
-      a. Apply correct local AS
-      b. Select APPLY
-
-Go to Routing Tab --> BGP --> Peer
-
-      a. Click on "+" button and select the General Tab
-      b. Name: BGP-vpn-09d6338b9b4e54dbb-0
-      c. Remote Address: 169.254.98.49
-      d. Remote AS: 64512
-      d. Hold Time: 30
-      e. Keepalive Time: 10
-      f. Select Apply and Ok
-
-! Your Customer Gateway needs to advertise the local prefixes to AWS. An example for a local prefix with a subnet/mask of 10.0.0.0/16 is provided below:
-
-Go to Routing Tab --> BGP --> Networks
-
-      a. Click on "+" button
-      b. Network: 10.0.0.0/16
-      c. Select Apply and Ok
+sudo apt update
+sudo apt install strongswan
 ```
 
 
-![image](https://github.com/user-attachments/assets/2e3ab913-6c0b-4a10-bb6e-250dc1b591be)
-
-![image](https://github.com/user-attachments/assets/6894ad36-e388-425b-b1c2-3104fc8e5af7)
-
-![image](https://github.com/user-attachments/assets/eb9ac2f7-f15a-495c-a84d-1ab286b2dff4)
+/etc/sysctl.conf 내용 추가
 
 ```
-! ----------------------------------------------------------------------------
-! #5: NAT Exemption
-!
-! If you are performing NAT on your Customer Gateway, you may have to add a nat exemption rule to permit traffic from your local subnet to the VPC subnet and vice versa.
-! This example rule permits all traffic from the local subnet to the VPC subnet.
+net.ipv4.ip_forward = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+```
 
-Go to IP Tab --> Firewall --> NAT
+적용
 
-1) Click on "+" button and select the General Tab
-      a. Chain: srcnat
-      b. Src. Address: local subnet/mask
-      c. Dst. Address: AWS VPC subnet/mask
+sudo sysctl -p
 
-2) Click on Action Tab
-      a. Action = accept
-      b. Select Apply and Ok
 
-! Similarly, create a firewall rule permitting traffic from the Inside IP associated with your Customer Gateway to the  IP associated with the Virtual Private Gateway.
-
-3) Click on "+" button and select the General Tab
-      a. Chain: srcnat
-      b. Src. Address: 169.254.98.50
-      c. Dst. Address: 169.254.98.49
-
-4) Click on Action Tab
-      a. Action = accept
-      b. Select Apply and Ok
-
+/etc/ipsec.config 내용 추가
 
 ```
-![image](https://github.com/user-attachments/assets/ebc9630f-bc85-4975-b2c5-5f5fabe334ea)
-![image](https://github.com/user-attachments/assets/a881f23b-7929-45ef-82e5-f33d7ad92024)
+conn Tunnel1
+      authby=secret
+      auto=start
+      left=%defaultroute
+      leftid=구성파일 customer gateway의 ip (온프레미스)
+      right=구성파일 virtual private gateway의 ip (AWS)
+      type=tunnel
+      ikelifetime=8h
+      keylife=1h
+      esp=aes128-sha1-modp1024
+      ike=aes128-sha1-modp1024
+      keyingtries=%forever
+      keyexchange=ike
+      leftsubnet=192.168.0.0/16 온프레미스 서브넷 CIDR
+      rightsubnet=10.100.0.0/16 AWS VPC CIDR
+      dpddelay=10
+      dpdtimeout=30
+```
 
-action= accept
+/etc/ipsec.secrets 내용 작성
+
+![image](https://github.com/user-attachments/assets/eb3609a8-4a44-409b-b06d-15d5f8b9e41d)
+
+pre-shared key 참조하여 작성
+
+<온프레미스 public ip> <AWS public ip> : PSK "<pre-shared key>"
+
+예시)
+
+![image](https://github.com/user-attachments/assets/91fad98e-e150-4315-bbae-09655f215bee)
+
+ipsec 구성 재시작
+
+sudo ipsec restart
+
+ipsec 상태 확인
+
+sudo ipsec statusall
 
 
-![image](https://github.com/user-attachments/assets/93e498fc-267c-4fa7-bba1-fe06eebaaa70)
-address list 등록
+### VPN 연결 확인
 
+![image](https://github.com/user-attachments/assets/5ef1842e-3055-4bcb-b440-0e1264434ec9)
 
+Tunnel 1의 상태가 UP이 되는 것을 확인 (약간의 시간이 소요)
 
+이제 AWS EC2 인스턴스에서 온프레미스 서버에 접속할 수 있게 되었다
 
-여기까지 하면 연결 상태가 되어야 한다
-
-
-
+worker-node로 사용하고 싶다면 kubeadm join으로 추가할 수 있다
