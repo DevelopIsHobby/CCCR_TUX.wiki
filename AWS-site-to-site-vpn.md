@@ -113,7 +113,9 @@ conn Tunnel1
 
 pre-shared key 참조하여 작성
 
+```
 <온프레미스 public ip> <AWS public ip> : PSK "<pre-shared key>"
+```
 
 예시)
 
