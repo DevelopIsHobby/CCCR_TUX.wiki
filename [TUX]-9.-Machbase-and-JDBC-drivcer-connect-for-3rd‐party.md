@@ -201,6 +201,121 @@ com.machbase.jdbc.*;
 
 
 
+--------------------------------
+SDK를 다운로드 받은 경로에서 진행한다.
+/etc/profile이 아니라 ~/.bashrc를 이용했을 때의 경우
+```
+vim ~/.bashrc
+```
 
+```
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64
+export PATH=$PATH:$JAVA_HOME/bin
+export CLASSPATH=$CLASSPATH:$JAVA_HOME/lib/ext:$JAVA_HOME/lib/tools.jar
+export MACHBASE_HOME=/home/user/java
+```
 
+![image](https://github.com/user-attachments/assets/a42d0f33-df49-464d-84bc-a62d02678148)
 
+```
+user@kube-control:source ~/.bashrc
+user@kube-control:~/java$ echo $MACHBASE_HOME
+#아래처럼 MACHBASE_HOME 경로가 나와야한다.
+/home/user/java
+```
+
+```
+vim Makefile
+```
+
+```
+CLASSPATH=".:$(MACHBASE_HOME)/lib/machbase.jar"
+ 
+SAMPLE_SRC = TestConnect.java
+ 
+all: build
+ 
+build:
+	-@rm -rf *.class
+	javac -classpath $(CLASSPATH) -d . $(SAMPLE_SRC)
+ 
+create_table:
+	machsql -s localhost -u sys -p manager -f createTable.sql
+ 
+select_table:
+	machsql -s localhost -u sys -p manager -f selectTable.sql
+ 
+run:
+	java -classpath $(CLASSPATH) TestConnect
+
+clean:
+	rm -rf *.class
+
+```
+
+```
+import java.util.*;
+import java.sql.*;
+import com.machbase.jdbc.*;
+
+public class TestConnect {
+    public static Connection connect()
+    {
+        Connection conn = null;
+        try
+        {
+            String sURL = "jdbc:machbase://192.168.1.112:31122/air_condition_data";
+            Properties sProps = new Properties();
+            sProps.put("user", "sys");
+            sProps.put("password", "manager");
+
+            Class.forName("com.machbase.jdbc.driver");
+            conn = DriverManager.getConnection(sURL, sProps);
+        }
+        catch ( ClassNotFoundException ex )
+        {
+            System.err.println("Exception : unable to load mach jdbc driver class");
+        }
+        catch ( Exception e )
+        {
+            System.err.println("Exception : " + e.getMessage());
+        }
+        return conn;
+    }
+
+    public static void main(String[] args) throws Exception
+    {
+        Connection conn = null;
+
+        try
+        {
+            conn = connect();
+            if( conn != null )
+            {
+                System.out.println("mach JDBC connected.");
+            }
+        }
+        catch( Exception e )
+        {
+            System.err.println("Exception : " + e.getMessage());
+        }
+        finally
+        {
+            if( conn != null )
+            {
+                conn.close();
+                conn = null;
+            }
+        }
+    }
+}
+
+```
+
+```
+make
+```
+
+![image](https://github.com/user-attachments/assets/830cb738-86c4-446c-9c71-6e28cd5ddd94)
+
+![image](https://github.com/user-attachments/assets/3e154e89-9809-4177-83f8-020e06cd2601)
