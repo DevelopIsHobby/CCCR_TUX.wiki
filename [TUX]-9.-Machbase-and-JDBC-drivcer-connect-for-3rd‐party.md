@@ -326,3 +326,52 @@ make run
 ```
 ![image](https://github.com/user-attachments/assets/2183c684-a091-48c1-8610-bb638ebfaeed)
 - 위에 했던 것처럼 여전히 JDBC 연결이 안된다고 나온다.
+
+TestConnect.java에서 발생한 문제였다. 드라이버 이름이 "com.machbase.jdbc.MachDriver", driver가 아니고, MachDriver임
+
+```
+import java.util.*;
+import java.sql.*;
+import com.machbase.jdbc.*;
+
+public class TestConnect {
+    public static Connection connect() {
+        Connection conn = null;
+        try {
+            # 포트 번호는 5656에 해당하는 포트이다. 디비 이름은 마크베이스는 모두 machbasedb로 통일
+            String sURL = "jdbc:machbase://192.168.1.112:31824/machbasedb";
+            Properties sProps = new Properties();
+            sProps.put("user", "sys");
+            sProps.put("password", "manager");
+
+            // 드라이버 클래스 이름 수정
+            Class.forName("com.machbase.jdbc.MachDriver");
+            conn = DriverManager.getConnection(sURL, sProps);
+        } catch (ClassNotFoundException ex) {
+            System.err.println("Exception : unable to load mach jdbc driver class");
+        } catch (Exception e) {
+            System.err.println("Exception : " + e.getMessage());
+        }
+        return conn;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Connection conn = null;
+
+        try {
+            conn = connect();
+            if (conn != null) {
+                System.out.println("mach JDBC connected.");
+            }
+        } catch (Exception e) {
+            System.err.println("Exception : " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                conn.close();
+                conn = null;
+            }
+        }
+    }
+}
+
+```
