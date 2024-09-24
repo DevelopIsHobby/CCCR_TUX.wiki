@@ -319,3 +319,10 @@ make
 ![image](https://github.com/user-attachments/assets/830cb738-86c4-446c-9c71-6e28cd5ddd94)
 
 ![image](https://github.com/user-attachments/assets/3e154e89-9809-4177-83f8-020e06cd2601)
+
+
+```
+make run
+```
+![image](https://github.com/user-attachments/assets/2183c684-a091-48c1-8610-bb638ebfaeed)
+- 위에 했던 것처럼 여전히 JDBC 연결이 안된다고 나온다.
